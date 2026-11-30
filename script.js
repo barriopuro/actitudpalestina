@@ -1,5 +1,4 @@
 (function () {
-  var B = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
@@ -77,6 +76,56 @@
     s.start(t); s.stop(t + dur + .05);
   }
 
+  /* ---------- Reproductor persistente de discos: grande dentro del modal, mini en la esquina ---------- */
+  var pantalla = $('#pantalla'), players = {}, modalAbierto = false, discoActual = null, ytCola = [];
+  var LISTAS = { grito: 'PLWhbH6r_UCSBk1uR-f9xjbjIUOOykcO83', vivo: 'PLWhbH6r_UCSCARF-oVOzxvjwTWO-T8Aik' };
+  var NOMBRES = { grito: 'Grito y Lucha', vivo: 'Vivo o Nada' };
+  function ytApi(cb) {
+    if (window.YT && YT.Player) { cb(); return; }
+    ytCola.push(cb);
+    if (document.getElementById('ytapi')) return;
+    window.onYouTubeIframeAPIReady = function () { ytCola.splice(0).forEach(function (f) { f(); }); };
+    var s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+  }
+  function estadoPl(k, st) {
+    if (st === 1) { /* reproduciendo: pausa los otros discos */
+      players[k].vivo = true;
+      Object.keys(players).forEach(function (o) { if (o !== k && players[o].yt && players[o].yt.pauseVideo) players[o].yt.pauseVideo(); });
+    } else if (st === 0) players[k].vivo = false; /* terminó la lista */
+    ubicar();
+  }
+  function pl(k) {
+    if (players[k]) return players[k];
+    var box = document.createElement('div'); box.className = 'pl off';
+    box.innerHTML = '<div class="plbar"><button type="button" class="plt">♪ ' + NOMBRES[k] + '</button><button type="button" class="plx" aria-label="Cerrar reproductor">✕</button></div><div class="plv"><div></div></div>';
+    pantalla.appendChild(box);
+    var p = players[k] = { box: box, vivo: false, yt: null };
+    ytApi(function () {
+      p.yt = new YT.Player(box.querySelector('.plv div'), {
+        width: '100%', height: '100%',
+        playerVars: { listType: 'playlist', list: LISTAS[k], rel: 0, color: 'white', cc_load_policy: 1, playsinline: 1 },
+        events: { onStateChange: function (e) { estadoPl(k, e.data); } }
+      });
+    });
+    box.querySelector('.plx').addEventListener('click', function () { if (p.yt && p.yt.stopVideo) p.yt.stopVideo(); p.vivo = false; ubicar(); });
+    box.querySelector('.plt').addEventListener('click', function () { abrir('t-' + k); });
+    return p;
+  }
+  /* Con el modal abierto el reproductor se superpone al espacio del modal; si no, y si está sonando, va como mini */
+  function ubicar() {
+    var anim = modal.classList.contains('enciende') || modal.classList.contains('apaga');
+    Object.keys(players).forEach(function (k) {
+      var p = players[k], b = p.box, slot = mBody.querySelector('.rep');
+      if (modalAbierto && discoActual === k) {
+        if (anim || !slot) { b.className = 'pl off'; b.style.cssText = ''; return; }
+        var pr = pantalla.getBoundingClientRect(), r = slot.getBoundingClientRect();
+        b.className = 'pl full';
+        b.style.cssText = 'left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;clip-path:inset(' + Math.max(0, pr.top + 46 - r.top) + 'px 0 0 0)';
+      } else if (p.vivo && !modalAbierto) { b.className = 'pl mini'; b.style.cssText = ''; }
+      else { b.className = 'pl off'; b.style.cssText = ''; }
+    });
+  }
+
   var busy = false;
   function estatica(fn, ms) {
     ms = ms || 520;
@@ -97,7 +146,7 @@
   var nombres = ['INICIO', 'MULTIMEDIA', 'NOVEDADES', 'HISTORIA', 'INTEGRANTES', 'PRENSA', 'CONTACTO'];
   var actual = 'inicio', modal = $('#modal'), mBody = $('#modalBody');
 
-  function cerrarModalYa() { modal.classList.remove('on', 'enciende', 'apaga'); mBody.innerHTML = ''; }
+  function cerrarModalYa() { modal.classList.remove('on', 'enciende', 'apaga'); mBody.innerHTML = ''; modalAbierto = false; discoActual = null; ubicar(); }
 
   function elfsight() {
     if (window._elf) return; window._elf = 1;
@@ -152,40 +201,45 @@
   /* ---------- Modales ---------- */
   function abrir(id) {
     if (busy) return; busy = true;
+    var k = id.replace('t-', '');
     mBody.innerHTML = '';
     mBody.appendChild(document.getElementById(id).content.cloneNode(true));
-    cargar(mBody);
     modal.classList.remove('apaga');
     modal.classList.add('on', 'enciende'); modal.scrollTop = 0;
-    setTimeout(function () { modal.classList.remove('enciende'); busy = false; }, 420);
+    modalAbierto = true; discoActual = k;
+    pl(k); ubicar();
+    setTimeout(function () { modal.classList.remove('enciende'); busy = false; ubicar(); }, 420);
   }
   function cerrar() {
     if (busy) return; busy = true;
-    modal.classList.add('apaga');
+    modalAbierto = false; discoActual = null;
+    modal.classList.add('apaga'); ubicar();
     setTimeout(function () { cerrarModalYa(); busy = false; }, 360);
   }
   $$('.tile').forEach(function (t) { t.addEventListener('click', function () { abrir(t.getAttribute('data-t')); }); });
   $('#cerrar').addEventListener('click', cerrar);
+  modal.addEventListener('scroll', function () { if (modalAbierto) requestAnimationFrame(ubicar); });
+  window.addEventListener('resize', ubicar);
 
   /* ---------- Integrantes (blur -> foto) ---------- */
   var miembros = [
-    ['AVvXsEj6Pc0u7BeBzCSFkgbgItQw3GlcLXoSI0P-9LKf0Syi3QeAObCJGqLh6PQFQd1wpKo_PQd_33-cIKZeDkIhP5HY0_glk1zgkE_byJXmyFus6LYAayJeCftcw69Pz_6OVvfiXe6LWI-2flURN3YBY8gskvnTx6-1AWu5Jcwlj0T2jWFPb26rrrjkm-BjX0ZO/s16000/mauroblur.webp',
-     'AVvXsEjwrtTlIXbByVc2QCBHt829xoVNcNPSyVdToruGJFDqaBVF7RkM6yJTpmMUG9hBvH8-3LHG9nTXjLMphXE_pWXuAUY5AsonIr-jLGe6FZWOP89XNSpnOTwT1rUowVKg-OuKk-65CII2wgEGlJJourk95MbBRkmovT-mv9DpGyWBszfAbno4uB4U5Ozbto38/s16000/maurofoto.webp'],
-    ['AVvXsEgNWpAyVtmC-zIw-BYrC-u-yztVvNrusAwYo7uLxpppoiuU0HEef0ONV2gKPoUDVuxFY4zkUVPyy4anJpph2uj8j_hYAA-ikIrbaiC2KyXkk-cZI4OuVlBMlm657i_Peim83Vmk2YtuQtiWMvCsXGTxVwGIi9Ymrjs0XlWzlWvBzeoAAwHpQBvC5Kjzer9X/s16000/daniloblur.webp',
-     'AVvXsEjhKnHL6o_RdjXIiMnZbEtoTMVeYDuaRfoQyhMpZk74dcC3qIN9-LbKn31qg8vX0UXOLy1Kn19XVcd2jBvdHzpMzDRRx3BYTLT4bY-CHMujWecQqeaaBDjSHyBpYijh9hsWrcG2Kk_yZmPCWJ6MoEGlyBzup-CIc0sFZWFXinkJhUsq_43_YYN3IVR8Ew6A/s16000/danifoto.webp'],
-    ['AVvXsEjAZCwTN7FMsjAYMqnCGiSzkv2IpyHa1LKwtEmA1TF4PLGMinVNadgMMpFv2PAc7O4RRNUWB9it2kLr5hRuaNaa5BAPfT6vlqFF-6V4Fe7mU_r1K4CYu3RiJXSb5mNgAo7VGaDU2UM5c-FW3OegqrQCKnCLXOLkMWYV49F_M-r_Bmra_Mfemzz0-TgguRvL/s16000/diegoblur.webp',
-     'AVvXsEj8Eb0qPS0ro3N8y52-XgIDK-r9lCV2FxAlZEZgn2ZBcoDfLga-brbgsvM6hk1AaCFBWpADQvLmZN-JiUvqgDODKFT_emjvyxiKW_204aMczxCdCJdg-FJO0w8wlMU5sI0a79Ry4HnPVNnkA-Oe7mrbxSoGe2WyoZ4JpKa7f2FVLBi445SKWqHvvSrV_RA_/s16000/diegofoto.webp'],
-    ['AVvXsEiZVCfhQhaCYQFw0e5larVFTL47Efel8nMVKlhXSsloy9kS0l84jr3lPpEhJgGNwwSMgm6gcZYFdMl9SbR7n5bedwWR7wd9_i7H2kXQClIXCta0IB03Gu5aa1GztAy-aiuZxsgIg6zjbcJue0JPrbTNlmP42JZKfEAcXB43sjDnc2zwbepZv0QKDOjjnfri/s16000/pipiblur.webp',
-     'AVvXsEgrvS21IHXDrsug3ItBNWaS5lfY_wMNw-S3qxi0DsimqopIyQvtwKIqAtH_SxHiejJbXt2IcJV5t8vzjng_C5eEENBbbBHcPqqV9ss1vmy00GB-Dz72xyfmS-n8m1OUJSlhA9GFchF6sglCyKJrQMxZbdGXpeBBxTl8Fd4SCmiXrGJS11429jjF8xuE3LAH/s16000/pipifoto.webp'],
-    ['AVvXsEjTYeFVz2nAXGWg_t3QjaZQicZ8SbiSuZd9VRarjHJGjA3vDVaU9lUogUViYw_f5rcruuguEQAJNUazJuARNgCMwb2NkOTLRiJzfUMu3ZmxcF4KqlfoclWBviFQgufuY_LQcUx1Fv5jgfdycWku-ucSumauwbv7jwFP9TdF8cWlRakZBUH4zKEYaVikGODi/s16000/poniblur.webp',
-     'AVvXsEjbkHfQPjAOgsrTMM39QxMox83N4_ZyoTLYD636w4Duqrsm6wdRckwgC5gmqlGEDKNikHza4apv59cugoTTtL5S4PJUNyzOzIesUiv4w8VbTJp8GEMG8FkVNXUcvtOkbsn_uM-01N5UF6mnKQ40Yd3PgrJptXnSyOpEppLGxS-m63Bzr4m7fR2GJA82BXL9/s16000/ponifoto.webp'],
-    ['AVvXsEjqvywAB-Vc8fe9D8hyOk1NlHAS0WsuqKJjG88K01Pz8laXxT6jnbMF_h6qNZv9YLgzUap5SzK-8I9eNn9rP_t0Zgf7DvK2pcLH9LG8PkJLCCAh_6k_tJomFwkv11u1cqPr7qQj2bPkKMs4EXunYnXiwhhRjvW9CG7BvWVyYE8bKTWlNZp-2SdoASGauhlM/s16000/tanoblur.webp',
-     'AVvXsEiBJvCsoW1DBzUy-mCI-aejjrzUomV0XnZ9-gSUt1LpuHlIyV4HJw3LM1sZbWo7a6L3Ohsy2vDa4Sr5hcw_t5DARWevW_rWhy653GjrMTZkr6ys0gT2tGr26MoYxiuV1gG1va7jXe-TAWmsj4Pm4Bm3C29N90NdRXbjNCVmkpzXGyalNaoyzEJpWTQkkH0F/s16000/tanofoto.webp']
+    ['mauroblur.webp',
+     'maurofoto.webp'],
+    ['daniloblur.webp',
+     'danifoto.webp'],
+    ['diegoblur.webp',
+     'diegofoto.webp'],
+    ['pipiblur.webp',
+     'pipifoto.webp'],
+    ['poniblur.webp',
+     'ponifoto.webp'],
+    ['tanoblur.webp',
+     'tanofoto.webp']
   ];
   var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
   var wrap = $('#miembros');
   miembros.forEach(function (m) {
-    var blur = B + m[0], foto = B + m[1];
+    var blur = 'img/' + m[0], foto = 'img/' + m[1];
     new Image().src = foto;
     var b = document.createElement('button'); b.className = 'mb'; b.setAttribute('aria-label', 'Integrante');
     var img = document.createElement('img'); img.onload = function () { ar = img.naturalWidth / img.naturalHeight; acomodar(); }; img.src = blur; img.alt = 'Foto de integrante de Actitud Palestina';
