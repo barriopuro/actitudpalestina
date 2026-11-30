@@ -151,7 +151,7 @@ textarea{min-height:130px;resize:none}
 /* ---------- Correcciones v2 ---------- */
 /* Listas de YouTube directo en la pantalla */
 .vid{grid-column:span 2;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:3px solid #333;border-radius:10px;background:#000}
-.vid div{position:relative;flex:1;min-height:0}
+.vid>.slot{position:relative;flex:1;min-height:0}
 .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid span{padding:2px 10px;background:#111;font-size:clamp(18px,2vw,28px);text-transform:uppercase}
 /* Modal de disco: se prende y se apaga como un TV */
@@ -179,7 +179,7 @@ textarea{min-height:130px;resize:none}
 .disco img{width:auto;max-width:48%;height:100%;aspect-ratio:1/1;object-fit:cover;flex:none}
 .tile.disco span{position:static;background:none;padding:0;font-size:26px;line-height:1}
 .vid{grid-column:span 1}
-.vid div{flex:none;aspect-ratio:16/9}
+.vid>.slot{flex:none;aspect-ratio:16/9}
 .vid span{font-size:14px;padding:2px 6px}
 .cols{column-count:1}
 }
@@ -249,3 +249,57 @@ textarea{min-height:130px;resize:none}
 .snd .sw{margin:calc(var(--k)*.29) 0}
 .pl.mini{right:8px;bottom:8px}
 }
+
+/* ---------- Correcciones v5 ---------- */
+/* Ranuras de los reproductores persistentes */
+.slot{position:relative;flex:1;min-height:0;background:#000}
+#inicio .slot{position:absolute;inset:0}
+.pl{transition:scale .1s}
+.pl.hov{scale:1.015}
+/* Listas de multimedia: mismo hover que los discos */
+.vid{transition:transform .1s,border-color .1s}
+.vid:hover,.vid.hov{border-color:var(--amar);transform:scale(1.015)}
+/* Novedades: título + redes a la derecha, widget a pantalla completa */
+.th{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.th .tit{margin:0}
+.soc{display:flex;gap:10px;flex:none}
+.soc a img{display:block;height:44px}
+.soc a img,.redes a img{transition:transform .12s,filter .12s}
+.soc a:hover img,.redes a:hover img{transform:scale(1.18) rotate(-5deg);filter:drop-shadow(0 0 8px rgba(255,255,255,.9)) brightness(1.15)}
+.dos{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
+.feed{max-width:none;margin:0}
+.feed [class^="elfsight-app"]{width:100%}
+#bloque-instagram-feed a[href*="elfsight.com"],#bloque-instagram-feed .eapps-link{display:none!important}
+/* Integrantes: menos espacio entre fotos y bordes */
+#integrantes{padding:clamp(10px,1.4vw,18px) 6px 6px}
+#integrantes .tit{padding-left:clamp(10px,1.2vw,18px);margin-bottom:8px}
+.miembros{justify-content:center;align-content:center}
+/* Prensa: miniatura y textos con link + hover */
+.nota .nimg{display:block;width:34%;flex:none;align-self:flex-start;overflow:hidden;border:2px solid #555;transition:border-color .12s}
+.nota .nimg img{width:100%;display:block;border:0;transition:transform .15s,filter .15s}
+.nota .nimg:hover{border-color:#fff}
+.nota .nimg:hover img{transform:scale(1.08);filter:none}
+.nota a.lnk{display:inline-block;padding:0 6px;margin-left:-6px;text-decoration:none;transition:background .12s,color .12s}
+.nota a.lnk:hover{background:var(--verde);color:#000}
+@media(max-aspect-ratio:1/1){
+.th .tit{font-size:26px}
+.soc{gap:6px}
+.soc a img{height:30px}
+}
+
+/* ---------- Correcciones v6 ---------- */
+/* El mini reproductor siempre por encima de todo el contenido */
+.pl.mini{z-index:34}
+/* Listas de multimedia: el reproductor vive dentro de su tarjeta */
+#multimedia{display:flex}
+#multimedia:not(.on){visibility:hidden;pointer-events:none}
+#multimedia:not(.on) .vid{transform:none!important}
+.pl.lst{z-index:auto}
+.pl.lst.full{inset:0;width:auto;height:auto}
+.pl.lst.off{width:100%;height:100%}
+.pl.lst.mini{position:fixed;left:auto;top:auto;z-index:34;visibility:visible;pointer-events:auto}
+@media(hover:none){.vid:hover,.vid.hov{transform:none}}
+.modal{overscroll-behavior:none}
+/* Banda al pie del widget de Instagram (tapa la etiqueta de Elfsight) */
+#bloque-instagram-feed .tapa{position:sticky;bottom:0;flex:none;align-self:stretch;z-index:6;height:56px;margin-top:-56px;display:flex;align-items:center;justify-content:center;background:#111;border-top:3px solid #333;color:var(--verde);font-size:22px;letter-spacing:2px;text-decoration:none;transition:background .12s,color .12s}
+#bloque-instagram-feed .tapa:hover{background:var(--verde);color:#000}

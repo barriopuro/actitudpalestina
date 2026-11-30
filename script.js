@@ -76,10 +76,16 @@
     s.start(t); s.stop(t + dur + .05);
   }
 
-  /* ---------- Reproductor persistente de discos: grande dentro del modal, mini en la esquina ---------- */
-  var pantalla = $('#pantalla'), players = {}, modalAbierto = false, discoActual = null, ytCola = [];
-  var LISTAS = { grito: 'PLWhbH6r_UCSBk1uR-f9xjbjIUOOykcO83', vivo: 'PLWhbH6r_UCSCARF-oVOzxvjwTWO-T8Aik' };
-  var NOMBRES = { grito: 'Grito y Lucha', vivo: 'Vivo o Nada' };
+  /* ---------- Reproductores persistentes: video destacado, discos y listas ---------- */
+  var pantalla = $('#pantalla'), players = {}, modalAbierto = false, discoActual = null, ultimo = null, ytCola = [];
+  var DEF = {
+    inicio:  { canal: 'inicio', video: 'klNuskdxl-s', nombre: 'Video destacado' },
+    clips:   { canal: 'multimedia', lista: 'PLWhbH6r_UCSCNIr8i5J_GfPBye88L-4Dy', nombre: 'Videoclips' },
+    ensayos: { canal: 'multimedia', lista: 'PLWhbH6r_UCSC4uCEMxT3oAwiX-JuBPmXG', nombre: 'Ensayos' },
+    vivos:   { canal: 'multimedia', lista: 'PLWhbH6r_UCSDNzk7ntDFKTyvz58TkD4we', nombre: 'Videos en vivo' },
+    grito:   { modal: true, lista: 'PLWhbH6r_UCSBk1uR-f9xjbjIUOOykcO83', nombre: 'Grito y Lucha' },
+    vivo:    { modal: true, lista: 'PLWhbH6r_UCSCARF-oVOzxvjwTWO-T8Aik', nombre: 'Vivo o Nada' }
+  };
   function ytApi(cb) {
     if (window.YT && YT.Player) { cb(); return; }
     ytCola.push(cb);
@@ -88,41 +94,67 @@
     var s = document.createElement('script'); s.id = 'ytapi'; s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
   }
   function estadoPl(k, st) {
-    if (st === 1) { /* reproduciendo: pausa los otros discos */
-      players[k].vivo = true;
+    var p = players[k];
+    if (st === 1) { /* reproduciendo: pausa todo lo demás y este pasa a ser el mini */
+      p.vivo = true; ultimo = k;
       Object.keys(players).forEach(function (o) { if (o !== k && players[o].yt && players[o].yt.pauseVideo) players[o].yt.pauseVideo(); });
-    } else if (st === 0) players[k].vivo = false; /* terminó la lista */
+    } else if (st === 0) p.vivo = false; /* terminó */
     ubicar();
   }
   function pl(k) {
     if (players[k]) return players[k];
-    var box = document.createElement('div'); box.className = 'pl off';
-    box.innerHTML = '<div class="plbar"><button type="button" class="plt">♪ ' + NOMBRES[k] + '</button><button type="button" class="plx" aria-label="Cerrar reproductor">✕</button></div><div class="plv"><div></div></div>';
-    pantalla.appendChild(box);
-    var p = players[k] = { box: box, vivo: false, yt: null };
-    ytApi(function () {
-      p.yt = new YT.Player(box.querySelector('.plv div'), {
-        width: '100%', height: '100%',
-        playerVars: { listType: 'playlist', list: LISTAS[k], rel: 0, color: 'white', cc_load_policy: 1, playsinline: 1 },
-        events: { onStateChange: function (e) { estadoPl(k, e.data); } }
-      });
-    });
+    var d = DEF[k], lst = d.canal === 'multimedia', box = document.createElement('div');
+    box.className = 'pl off';
+    box.innerHTML = '<div class="plbar"><button type="button" class="plt">♪ ' + d.nombre + '</button><button type="button" class="plx" aria-label="Cerrar reproductor">✕</button></div><div class="plv"><div></div></div>';
+    /* las listas viven dentro de su tarjeta (así se deslizan y rebotan con ella); el resto flota sobre la pantalla */
+    (lst ? document.querySelector('.slot[data-p="' + k + '"]') : pantalla).appendChild(box);
+    var p = players[k] = { box: box, vivo: false, yt: null, lst: lst };
+    var pv = { rel: 0, color: 'white', cc_load_policy: 1, playsinline: 1 };
+    var op = { width: '100%', height: '100%', playerVars: pv, events: { onStateChange: function (e) { estadoPl(k, e.data); } } };
+    if (d.video) op.videoId = d.video; else { pv.listType = 'playlist'; pv.list = d.lista; }
+    ytApi(function () { p.yt = new YT.Player(box.querySelector('.plv div'), op); });
     box.querySelector('.plx').addEventListener('click', function () { if (p.yt && p.yt.stopVideo) p.yt.stopVideo(); p.vivo = false; ubicar(); });
-    box.querySelector('.plt').addEventListener('click', function () { abrir('t-' + k); });
+    box.querySelector('.plt').addEventListener('click', function () { if (d.modal) abrir('t-' + k); else canal(d.canal); });
     return p;
   }
-  /* Con el modal abierto el reproductor se superpone al espacio del modal; si no, y si está sonando, va como mini */
+  /* Recorta el reproductor a la parte visible de su ranura (por si está dentro de algo que se desliza) */
+  function recorte(slot, r, tope, pr) {
+    var v = { l: Math.max(r.left, pr.left), t: Math.max(r.top, pr.top, tope || 0), r: Math.min(r.right, pr.right), b: Math.min(r.bottom, pr.bottom) };
+    for (var e = slot.parentElement; e && e !== pantalla; e = e.parentElement) {
+      var cs = getComputedStyle(e);
+      if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+        var q = e.getBoundingClientRect();
+        v.l = Math.max(v.l, q.left); v.t = Math.max(v.t, q.top); v.r = Math.min(v.r, q.right); v.b = Math.min(v.b, q.bottom);
+      }
+    }
+    if (v.r <= v.l || v.b <= v.t) return null;
+    return 'inset(' + (v.t - r.top) + 'px ' + (r.right - v.r) + 'px ' + (r.bottom - v.b) + 'px ' + (v.l - r.left) + 'px)';
+  }
+  /* Cada reproductor va: grande sobre su ranura (si su sección o modal está a la vista), mini en la esquina (si es el último que sonó) o escondido */
   function ubicar() {
     var anim = modal.classList.contains('enciende') || modal.classList.contains('apaga');
+    var pr = pantalla.getBoundingClientRect();
     Object.keys(players).forEach(function (k) {
-      var p = players[k], b = p.box, slot = mBody.querySelector('.rep');
-      if (modalAbierto && discoActual === k) {
-        if (anim || !slot) { b.className = 'pl off'; b.style.cssText = ''; return; }
-        var pr = pantalla.getBoundingClientRect(), r = slot.getBoundingClientRect();
-        b.className = 'pl full';
-        b.style.cssText = 'left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;clip-path:inset(' + Math.max(0, pr.top + 46 - r.top) + 'px 0 0 0)';
-      } else if (p.vivo && !modalAbierto) { b.className = 'pl mini'; b.style.cssText = ''; }
-      else { b.className = 'pl off'; b.style.cssText = ''; }
+      var p = players[k], d = DEF[k], clase = 'pl off', estilo = '', slot = null;
+      var mini = p.vivo && ultimo === k && !modalAbierto;
+      if (p.lst) { /* lista: dentro de su tarjeta (grande) o fija en la esquina (mini) */
+        if (actual === d.canal) clase = 'pl lst full';
+        else if (mini) {
+          clase = 'pl lst mini';
+          estilo = 'right:' + (window.innerWidth - pr.right + 14) + 'px;bottom:' + (window.innerHeight - pr.bottom + 14) + 'px';
+        } else clase = 'pl lst off';
+      } else {
+        if (d.modal) { if (modalAbierto && discoActual === k && !anim) slot = mBody.querySelector('.rep'); }
+        else if (!modalAbierto && actual === d.canal) slot = document.querySelector('.slot[data-p="' + k + '"]');
+        if (slot) {
+          var r = slot.getBoundingClientRect(), rc = recorte(slot, r, d.modal ? pr.top + 46 : 0, pr);
+          if (rc && r.width) {
+            clase = 'pl full';
+            estilo = 'left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;clip-path:' + rc;
+          }
+        } else if (mini) clase = 'pl mini';
+      }
+      p.box.className = clase; p.box.style.cssText = estilo;
     });
   }
 
@@ -152,13 +184,14 @@
     if (window._elf) return; window._elf = 1;
     var s = document.createElement('script');
     s.src = 'https://elfsightcdn.com/platform.js'; s.async = true; document.body.appendChild(s);
-    var n = 0, iv = setInterval(function () {
-      var hid = false;
-      $$('#bloque-instagram-feed a').forEach(function (l) {
-        if ((l.href || '').indexOf('elfsight') > -1 || (l.className || '').indexOf('elfsight') > -1) { l.style.display = 'none'; hid = true; }
+    var feed = $('#bloque-instagram-feed');
+    function ocultar() {
+      $$('a', feed).forEach(function (l) {
+        if ((l.href || '').indexOf('elfsight.com') > -1 || (l.className || '').indexOf('eapps-link') > -1) l.style.setProperty('display', 'none', 'important');
       });
-      if (hid || ++n > 40) clearInterval(iv);
-    }, 500);
+    }
+    new MutationObserver(ocultar).observe(feed, { childList: true, subtree: true });
+    ocultar();
   }
 
   function canal(id) {
@@ -170,9 +203,10 @@
       $$('.canal').forEach(function (c) { c.classList.toggle('on', c === a); });
       $$('.knob').forEach(function (k) { k.classList.toggle('on', k.getAttribute('data-canal') === id); });
       actual = id;
-      cargar(a);
+      Object.keys(DEF).forEach(function (k) { if (DEF[k].canal === id) pl(k); });
       if (id === 'novedades') elfsight();
       if (id === 'integrantes') acomodar();
+      ubicar();
       var i = canales.indexOf(id);
       mostrarOsd('CH ' + (i + 1 < 10 ? '0' : '') + (i + 1) + '  ' + nombres[i]);
     });
@@ -218,7 +252,7 @@
   }
   $$('.tile').forEach(function (t) { t.addEventListener('click', function () { abrir(t.getAttribute('data-t')); }); });
   $('#cerrar').addEventListener('click', cerrar);
-  modal.addEventListener('scroll', function () { if (modalAbierto) requestAnimationFrame(ubicar); });
+  pantalla.addEventListener('scroll', function () { requestAnimationFrame(ubicar); }, true);
   window.addEventListener('resize', ubicar);
 
   /* ---------- Integrantes (blur -> foto) ---------- */
@@ -253,16 +287,16 @@
   });
 
   /* ---------- Integrantes: grilla que se adapta para que cada foto se vea entera ---------- */
-  var ar = 0.75, GAP = 16;
+  var ar = 0.75, GAP = 8;
   function acomodar() {
-    var w = wrap.clientWidth, h = wrap.clientHeight, mejor = 0, cols = 3;
+    var w = wrap.clientWidth, h = wrap.clientHeight, mejor = 0, cols = 3, lado = 0;
     if (!w || !h) return;
     for (var c = 1; c <= 6; c++) {
       var r = Math.ceil(6 / c), cw = (w - (c - 1) * GAP) / c, ch = (h - (r - 1) * GAP) / r, iw = Math.min(cw, ch * ar);
-      if (iw * iw / ar > mejor) { mejor = iw * iw / ar; cols = c; }
+      if (iw * iw / ar > mejor) { mejor = iw * iw / ar; cols = c; lado = iw; }
     }
-    wrap.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
-    wrap.style.gridTemplateRows = 'repeat(' + Math.ceil(6 / cols) + ',minmax(0,1fr))';
+    wrap.style.gridTemplateColumns = 'repeat(' + cols + ',' + Math.floor(lado) + 'px)';
+    wrap.style.gridTemplateRows = 'repeat(' + Math.ceil(6 / cols) + ',' + Math.floor(lado / ar) + 'px)';
   }
   wrap.style.gap = GAP + 'px';
   window.addEventListener('resize', acomodar);
@@ -284,7 +318,7 @@
     $('#loader').classList.add('fuera');
     setTimeout(function () { L.stop(); $('#loader').style.display = 'none'; }, 450);
     $('#tv').classList.add('encendida');
-    cargar($('#inicio'));
+    pl('inicio'); setTimeout(ubicar, 480);
     mostrarOsd('CH 01  INICIO');
   }
   function fin() { if (++listo >= 2) entrar(); }

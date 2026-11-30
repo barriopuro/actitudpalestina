@@ -25,7 +25,7 @@
 
   <!-- CANAL 1: INICIO (video destacado a pantalla completa) -->
   <section class="canal on" id="inicio">
-    <iframe title="Video destacado" allow="autoplay; encrypted-media" allowfullscreen data-src="https://www.youtube.com/embed/klNuskdxl-s?rel=0&controls=1&color=white&cc_load_policy=1"></iframe>
+    <div class="slot" data-p="inicio"></div>
   </section>
 
   <!-- CANAL 2: MULTIMEDIA -->
@@ -34,20 +34,24 @@
     <div class="mm">
       <button class="tile disco" data-t="t-grito"><img src="img/gritoyluchaarte.webp" alt="Tapa del disco Grito y Lucha"><span>Grito y Lucha (2015)</span></button>
       <button class="tile disco" data-t="t-vivo"><img src="img/tapa-320.webp" alt="Tapa del disco Vivo o Nada"><span>Vivo o Nada (2018)</span></button>
-      <div class="vl"><p class="hint">◄ DESLIZÁ PARA VER MÁS ►</p><div class="vids"><div class="vid"><div><iframe title="Videoclips" allowfullscreen data-src="https://www.youtube.com/embed/videoseries?list=PLWhbH6r_UCSCNIr8i5J_GfPBye88L-4Dy&rel=0&color=white"></iframe></div><span>Videoclips</span></div>
-      <div class="vid"><div><iframe title="Ensayos" allowfullscreen data-src="https://www.youtube.com/embed/videoseries?list=PLWhbH6r_UCSC4uCEMxT3oAwiX-JuBPmXG&rel=0&color=white"></iframe></div><span>Ensayos</span></div>
-      <div class="vid"><div><iframe title="Videos en vivo" allowfullscreen data-src="https://www.youtube.com/embed/videoseries?list=PLWhbH6r_UCSDNzk7ntDFKTyvz58TkD4we&rel=0&color=white"></iframe></div><span>Videos en vivo</span></div></div></div>
+      <div class="vl"><p class="hint">◄ DESLIZÁ PARA VER MÁS ►</p><div class="vids"><div class="vid"><div class="slot" data-p="clips"></div><span>Videoclips</span></div>
+      <div class="vid"><div class="slot" data-p="ensayos"></div><span>Ensayos</span></div>
+      <div class="vid"><div class="slot" data-p="vivos"></div><span>Videos en vivo</span></div></div></div>
     </div>
   </section>
 
   <!-- CANAL 3: NOVEDADES -->
   <section class="canal" id="novedades">
-    <h2 class="tit">CANAL 3 · NOVEDADES</h2>
+    <div class="th"><h2 class="tit">CANAL 3 · NOVEDADES</h2>
+      <div class="soc">
+        <a href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener" aria-label="Instagram"><img alt="Instagram" src="img/instagram.webp"></a>
+        <a href="https://www.youtube.com/actitudpalestina" target="_blank" rel="noopener" aria-label="YouTube"><img alt="YouTube" src="img/youtube.webp"></a>
+        <a href="https://www.facebook.com/actitudpalestina" target="_blank" rel="noopener" aria-label="Facebook"><img alt="Facebook" src="img/facebook.webp"></a>
+      </div></div>
     <div class="dos">
       <div class="feed" id="bloque-instagram-feed">
-        <div class="fls"><a class="fl" href="https://facebook.com/actitudpalestina" target="_blank" rel="noopener">FACEBOOK ►</a><a class="fl" href="https://instagram.com/actitudpalestina" target="_blank" rel="noopener">INSTAGRAM ►</a></div>
-        <!-- Reemplazá el ID de la línea siguiente por el de tu widget combinado (Elfsight "Social Feed") -->
-        <div class="elfsight-app-09541cdb-b4a2-4d2b-8373-4231aed01dfd"></div>
+        <div class="elfsight-app-09541cdb-b4a2-4d2b-8373-4231aed01dfd" data-elfsight-app-lazy></div>
+        <a class="tapa" href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener">● @ACTITUDPALESTINA ►</a>
       </div>
     </div>
   </section>
@@ -102,28 +106,28 @@
     <h2 class="tit">CANAL 6 · PRENSA</h2>
     <div class="notas">
       <article class="nota">
-        <img alt="Nota en La Izquierda Diario" src="img/apprensa1.webp">
+        <a class="nimg" href="http://www.laizquierdadiario.com/Rock-del-oeste-Actitud-Palestina-y-pasion-por-la-musica" target="_blank" rel="noopener"><img alt="Nota en La Izquierda Diario" src="img/apprensa1.webp"></a>
         <div><small>AGOSTO DE 2016 · EDICIÓN DIGITAL</small><h4>La Izquierda Diario</h4>
         <p>Rock del oeste: Actitud Palestina y pasión por la música. “Banditas" integradas por jóvenes trabajadores y estudiantes que lo hacen pasión, del circuito under. No podés vivir en La Matanza y no haber escuchado hablar de Actitud Palestina.</p>
-        <a href="http://www.laizquierdadiario.com/Rock-del-oeste-Actitud-Palestina-y-pasion-por-la-musica" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
+        <a class="lnk" href="http://www.laizquierdadiario.com/Rock-del-oeste-Actitud-Palestina-y-pasion-por-la-musica" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
       </article>
       <article class="nota">
-        <img alt="Entrevista en Ruido Fanzine" src="img/apprensa4.webp">
+        <a class="nimg" href="http://ruidounder.blogspot.com.ar/2017/02/entrevista-actitud-palestina.html" target="_blank" rel="noopener"><img alt="Entrevista en Ruido Fanzine" src="img/apprensa4.webp"></a>
         <div><small>FEBRERO DE 2017 · FANZINE DIGITAL</small><h4>Ruido!</h4>
         <p>A poco tiempo de editar su segundo disco, el cual será en vivo, el grupo oriundo del Oeste del Gran Buenos Aires repasa un poco de su historia recalcando el argumento de sus líricas. Nos cuentan el porqué de su nombre y su visión del mundo musical subterráneo de la zona.</p>
-        <a href="http://ruidounder.blogspot.com.ar/2017/02/entrevista-actitud-palestina.html" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
+        <a class="lnk" href="http://ruidounder.blogspot.com.ar/2017/02/entrevista-actitud-palestina.html" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
       </article>
       <article class="nota">
-        <img alt="Nota en La Izquierda Diario" src="img/apprensa2.webp">
+        <a class="nimg" href="http://laizquierdadiario.com/Actitud-Palestina-No-vivimos-solo-de-la-musica-somos-trabajadores-que-nos-identificamos-con-nuestra" target="_blank" rel="noopener"><img alt="Nota en La Izquierda Diario" src="img/apprensa2.webp"></a>
         <div><small>ABRIL DE 2015 · EDICIÓN DIGITAL</small><h4>La Izquierda Diario</h4>
         <p>La Izquierda Diario entrevistó a la banda de zona oeste, que estuvo presente en un festival realizado el fin de semana por los estudiantes de los terciarios ISFD Nº 88 e ISFD Nº 82 hacia el 1º de Mayo y por la expropiación de la fábrica MadyGraf (ex Donnelley).</p>
-        <a href="http://laizquierdadiario.com/Actitud-Palestina-No-vivimos-solo-de-la-musica-somos-trabajadores-que-nos-identificamos-con-nuestra" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
+        <a class="lnk" href="http://laizquierdadiario.com/Actitud-Palestina-No-vivimos-solo-de-la-musica-somos-trabajadores-que-nos-identificamos-con-nuestra" target="_blank" rel="noopener">LEER NOTA COMPLETA ►</a></div>
       </article>
       <article class="nota">
-        <img alt="Nota en SoundShiva" src="img/apprensa3.webp">
+        <a class="nimg" href="http://www.soundshiva.net/releases/5068#.Vea05fntmko" target="_blank" rel="noopener"><img alt="Nota en SoundShiva" src="img/apprensa3.webp"></a>
         <div><small>SEPTIEMBRE DE 2015 · SITIO WEB</small><h4>SoundShiva</h4>
         <p>I musicisti erano del Partido de la Matanza, una delle 24 aree che compongon ola Grande Buenos Aires, e più precismente di Isidro Casanova. Il gruppo si muove tra le coordinate musicali del punk, dello ska, del reggae e di altri stili, senza una direzione fissa.</p>
-        <a href="http://www.soundshiva.net/releases/5068#.Vea05fntmko" target="_blank" rel="noopener">VER SITIO WEB ►</a></div>
+        <a class="lnk" href="http://www.soundshiva.net/releases/5068#.Vea05fntmko" target="_blank" rel="noopener">VER SITIO WEB ►</a></div>
       </article>
     </div>
     <p class="aviso">▌ Sección en construcción, próximamente se actualizará</p>
