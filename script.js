@@ -107,7 +107,7 @@
     box.className = 'pl off';
     box.innerHTML = '<div class="plbar"><button type="button" class="plt">♪ ' + d.nombre + '</button><button type="button" class="plx" aria-label="Cerrar reproductor">✕</button></div><div class="plv"><div></div></div>';
     /* las listas viven dentro de su tarjeta (así se deslizan y rebotan con ella); el resto flota sobre la pantalla */
-    (lst ? document.querySelector('.slot[data-p="' + k + '"]') : pantalla).appendChild(box);
+    pantalla.appendChild(box);
     var p = players[k] = { box: box, vivo: false, yt: null, lst: lst };
     var pv = { rel: 0, color: 'white', cc_load_policy: 1, playsinline: 1 };
     var op = { width: '100%', height: '100%', playerVars: pv, events: { onStateChange: function (e) { estadoPl(k, e.data); } } };
@@ -132,31 +132,39 @@
   }
   /* Cada reproductor va: grande sobre su ranura (si su sección o modal está a la vista), mini en la esquina (si es el último que sonó) o escondido */
   function ubicar() {
-    var anim = modal.classList.contains('enciende') || modal.classList.contains('apaga');
-    var pr = pantalla.getBoundingClientRect();
-    Object.keys(players).forEach(function (k) {
-      var p = players[k], d = DEF[k], clase = 'pl off', estilo = '', slot = null;
-      var mini = p.vivo && ultimo === k && !modalAbierto;
-      if (p.lst) { /* lista: dentro de su tarjeta (grande) o fija en la esquina (mini) */
-        if (actual === d.canal) clase = 'pl lst full';
-        else if (mini) {
-          clase = 'pl lst mini';
-          estilo = 'right:' + (window.innerWidth - pr.right + 14) + 'px;bottom:' + (window.innerHeight - pr.bottom + 14) + 'px';
-        } else clase = 'pl lst off';
-      } else {
-        if (d.modal) { if (modalAbierto && discoActual === k && !anim) slot = mBody.querySelector('.rep'); }
-        else if (!modalAbierto && actual === d.canal) slot = document.querySelector('.slot[data-p="' + k + '"]');
+  var anim = modal.classList.contains('enciende') || modal.classList.contains('apaga');
+  var pr = pantalla.getBoundingClientRect();
+  Object.keys(players).forEach(function (k) {
+    var p = players[k], d = DEF[k], clase = 'pl off', estilo = '', slot = null;
+    var mini = p.vivo && ultimo === k; /* ya no excluye modalAbierto: el mini se ve por encima del modal */
+    if (p.lst) {
+      if (actual === d.canal && !modalAbierto) {
+        slot = document.querySelector('.slot[data-p="' + k + '"]');
         if (slot) {
-          var r = slot.getBoundingClientRect(), rc = recorte(slot, r, d.modal ? pr.top + 46 : 0, pr);
+          var r = slot.getBoundingClientRect(), rc = recorte(slot, r, 0, pr);
           if (rc && r.width) {
-            clase = 'pl full';
+            clase = 'pl lst full';
             estilo = 'left:' + (r.left - pr.left) + 'px;top:' + (r.top - pr.top) + 'px;width:' + r.width + 'px;height:' + r.height + 'px;clip-path:' + rc;
           }
-        } else if (mini) clase = 'pl mini';
-      }
-      p.box.className = clase; p.box.style.cssText = estilo;
-    });
-  }
+        }
+      } else if (mini) {
+        clase = 'pl lst mini';
+        estilo = 'right:14px;bottom:14px';
+      } else clase = 'pl lst off';
+    } else {
+      if (d.modal) { if (modalAbierto && discoActual === k && !anim) slot = mBody.querySelector('.rep'); }
+      else if (!modalAbierto && actual === d.canal) slot = document.querySelector('.slot[data-p="' + k + '"]');
+      if (slot) {
+        var r2 = slot.getBoundingClientRect(), rc2 = recorte(slot, r2, d.modal ? pr.top + 46 : 0, pr);
+        if (rc2 && r2.width) {
+          clase = 'pl full';
+          estilo = 'left:' + (r2.left - pr.left) + 'px;top:' + (r2.top - pr.top) + 'px;width:' + r2.width + 'px;height:' + r2.height + 'px;clip-path:' + rc2;
+        }
+      } else if (mini) clase = 'pl mini';
+    }
+    p.box.className = clase; p.box.style.cssText = estilo;
+  });
+}
 
   var busy = false;
   function estatica(fn, ms) {
@@ -215,11 +223,13 @@
     k.addEventListener('click', function () { canal(k.getAttribute('data-canal')); });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && modal.classList.contains('on')) { cerrar(); return; }
-    var i = canales.indexOf(actual);
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') canal(canales[(i + 1) % canales.length]);
-    if (e.key === 'ArrowUp' || e.key === 'PageUp') canal(canales[(i + canales.length - 1) % canales.length]);
-  });
+  if (e.key === 'Escape' && modal.classList.contains('on')) { cerrar(); return; }
+  var t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+  var i = canales.indexOf(actual);
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') canal(canales[(i + 1) % canales.length]);
+  if (e.key === 'ArrowUp' || e.key === 'PageUp') canal(canales[(i + canales.length - 1) % canales.length]);
+});
 
   /* ---------- Botón de sonido ---------- */
   var sb = $('#snd');
@@ -256,35 +266,35 @@
   window.addEventListener('resize', ubicar);
 
   /* ---------- Integrantes (blur -> foto) ---------- */
-  var miembros = [
-    ['mauroblur.webp',
-     'maurofoto.webp'],
-    ['daniloblur.webp',
-     'danifoto.webp'],
-    ['diegoblur.webp',
-     'diegofoto.webp'],
-    ['pipiblur.webp',
-     'pipifoto.webp'],
-    ['poniblur.webp',
-     'ponifoto.webp'],
-    ['tanoblur.webp',
-     'tanofoto.webp']
-  ];
-  var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
-  var wrap = $('#miembros');
-  miembros.forEach(function (m) {
-    var blur = 'img/' + m[0], foto = 'img/' + m[1];
-    new Image().src = foto;
-    var b = document.createElement('button'); b.className = 'mb'; b.setAttribute('aria-label', 'Integrante');
-    var img = document.createElement('img'); img.onload = function () { ar = img.naturalWidth / img.naturalHeight; acomodar(); }; img.src = blur; img.alt = 'Foto de integrante de Actitud Palestina';
-    b.appendChild(img); wrap.appendChild(b);
-    if (hover) {
-      b.addEventListener('mouseenter', function () { img.src = foto; });
-      b.addEventListener('mouseleave', function () { img.src = blur; });
-    } else {
-      b.addEventListener('click', function () { img.src = img.src === foto ? blur : foto; });
-    }
-  });
+ var miembros = [
+  /* [archivo, NOMBRE, INSTRUMENTO] — editá nombres/instrumentos como corresponda */
+  ['maurofoto.webp', 'MAURO IGLESIAS',  'BAJO'],
+  ['danifoto.webp',  'DANIEL AYANIAN',  'VOZ'],
+  ['diegofoto.webp', 'DIEGO MELIENDRE', 'GUITARRA Y COROS'],
+  ['pipifoto.webp',  'SEBASTIÁN SUDDAY','TECLADO'],
+  ['ponifoto.webp',  'VICTOR JUAREZ','BATERIA'],
+  ['tanofoto.webp',  'DANIEL PALADINO','PERCUSIÓN Y COROS'],
+];
+var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
+var wrap = $('#miembros');
+miembros.forEach(function (m) {
+  var b = document.createElement('button'); b.className = 'mb'; b.setAttribute('aria-label', m[1] + ' — ' + m[2]);
+  var img = document.createElement('img');
+  img.onload = function () { ar = img.naturalWidth / img.naturalHeight; acomodar(); };
+  img.src = 'img/' + m[0]; img.alt = 'Foto de ' + m[1];
+  b.appendChild(img);
+  var info = document.createElement('span');
+  info.className = 'info';
+  info.innerHTML = '<b>' + m[1] + '</b><i>' + m[2] + '</i>';
+  b.appendChild(info);
+  wrap.appendChild(b);
+  if (hover) {
+    b.addEventListener('mouseenter', function () { b.classList.add('ver'); });
+    b.addEventListener('mouseleave', function () { b.classList.remove('ver'); });
+  } else {
+    b.addEventListener('click', function () { b.classList.toggle('ver'); });
+  }
+});
 
   /* ---------- Integrantes: grilla que se adapta para que cada foto se vea entera ---------- */
   var ar = 0.75, GAP = 8;

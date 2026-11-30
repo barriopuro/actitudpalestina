@@ -68,17 +68,9 @@ background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3
 .feed iframe{flex:1;width:min(100%,500px);min-height:0;border:0;background:#fff}
 
 /* Historia (teletexto) */
-.ttbar{display:flex;justify-content:space-between;background:#fff;color:#000;padding:0 10px;font-size:22px;margin-bottom:10px}
-.tt{display:none;flex:1;min-height:0;grid-template-columns:1.5fr 1fr;gap:24px;overflow:auto;scrollbar-width:thin}
-.tt.on{display:grid}
-.tt.solo{grid-template-columns:minmax(0,900px)}
-.tt h3{display:inline-block;margin:0 0 10px;padding:0 12px;background:var(--c);color:#000;font:400 clamp(26px,3vw,40px) VT323,monospace}
-.tt h4{margin:14px 0 6px;color:var(--c);font:400 24px VT323,monospace}
-.tt p{margin:0 0 12px;font-size:clamp(20px,1.7vw,25px);line-height:1.3;color:#fff}
-.tt img{width:100%;max-height:100%;object-fit:cover;border:4px solid var(--c);filter:contrast(1.2) saturate(.7)}
+
 .grito{margin-top:18px;color:var(--c)!important;font-size:clamp(36px,5vw,70px)!important;line-height:1;animation:blink 1.2s steps(1) infinite}
-.ttnav{display:flex;gap:8px;margin-top:10px}
-.ttnav button{flex:1;border:0;padding:4px;color:#000;font-size:22px;cursor:pointer}
+
 
 /* Integrantes */
 .miembros{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
@@ -113,7 +105,6 @@ textarea{min-height:130px;resize:none}
 .modal.on{display:block}
 .cerrar{position:absolute;top:10px;right:12px;z-index:5;padding:4px 14px;border:2px solid #000;background:var(--rojo);color:#fff;font-size:22px;cursor:pointer;box-shadow:3px 3px 0 #000}
 .cerrar:hover{background:var(--amar);color:#000}
-.modal iframe.full{position:absolute;inset:0;width:100%;height:100%;border:0}
 .disco-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;min-height:100%;padding-top:34px}
 .izq{display:flex;flex-direction:column;gap:14px}
 .cab{display:flex;align-items:center;gap:14px}
@@ -152,7 +143,6 @@ textarea{min-height:130px;resize:none}
 /* Listas de YouTube directo en la pantalla */
 .vid{grid-column:span 2;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:3px solid #333;border-radius:10px;background:#000}
 .vid>.slot{position:relative;flex:1;min-height:0}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vid span{padding:2px 10px;background:#111;font-size:clamp(18px,2vw,28px);text-transform:uppercase}
 /* Modal de disco: se prende y se apaga como un TV */
 .modal.enciende{animation:enc .4s steps(6) both}
@@ -220,8 +210,7 @@ textarea{min-height:130px;resize:none}
 .dos{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)}
 .feed{width:100%;max-width:1100px;margin:0 auto}
 .feed [class^="elfsight-app"]{width:100%}
-.fls{align-self:stretch;display:flex;gap:2px}
-.fl{flex:1;text-align:center}
+
 /* Historia: mismo encabezado que las demás y bloques con título a todo el ancho */
 #historia .tit{margin:0;padding:clamp(16px,2.6vw,36px) clamp(16px,2.6vw,36px) 12px}
 .cols h3{column-span:all;display:block;margin:0 0 14px;padding:2px 14px}
@@ -291,15 +280,24 @@ textarea{min-height:130px;resize:none}
 /* El mini reproductor siempre por encima de todo el contenido */
 .pl.mini{z-index:34}
 /* Listas de multimedia: el reproductor vive dentro de su tarjeta */
-#multimedia{display:flex}
-#multimedia:not(.on){visibility:hidden;pointer-events:none}
-#multimedia:not(.on) .vid{transform:none!important}
-.pl.lst{z-index:auto}
-.pl.lst.full{inset:0;width:auto;height:auto}
-.pl.lst.off{width:100%;height:100%}
-.pl.lst.mini{position:fixed;left:auto;top:auto;z-index:34;visibility:visible;pointer-events:auto}
+
 @media(hover:none){.vid:hover,.vid.hov{transform:none}}
 .modal{overscroll-behavior:none}
 /* Banda al pie del widget de Instagram (tapa la etiqueta de Elfsight) */
 #bloque-instagram-feed .tapa{position:sticky;bottom:0;flex:none;align-self:stretch;z-index:6;height:56px;margin-top:-56px;display:flex;align-items:center;justify-content:center;background:#111;border-top:3px solid #333;color:var(--verde);font-size:22px;letter-spacing:2px;text-decoration:none;transition:background .12s,color .12s}
 #bloque-instagram-feed .tapa:hover{background:var(--verde);color:#000}
+
+
+/* ---------- Correcciones v7 ---------- */
+/* Integrantes: 1 imagen + blur CSS + info sobreimpresa */
+.mb{position:relative;min-height:0;padding:0;border:0;border-radius:0;background:none;overflow:hidden;cursor:pointer}
+.mb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:blur(8px) saturate(.8);transition:filter .25s ease}
+.mb.ver img,.mb:hover img{filter:blur(0) saturate(1) drop-shadow(0 0 8px rgba(255,255,255,.85))}
+.mb .info{position:absolute;inset:auto 0 0 0;padding:10px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.9));text-align:center;color:#fff;line-height:1.15;transition:opacity .25s;pointer-events:none}
+.mb .info b{display:block;font:400 clamp(18px,1.8vw,26px) VT323,monospace;letter-spacing:1px}
+.mb .info i{display:block;font:400 clamp(14px,1.1vw,18px) VT323,monospace;color:var(--verde);letter-spacing:1px;font-style:normal;margin-top:2px}
+.mb.ver .info{opacity:0}
+/* Listas: el reproductor ahora es hijo de #pantalla (no de #multimedia) para no pausarse en iOS */
+.pl.lst.full{inset:auto}
+/* Mini player siempre encima de modales, pero debajo del CRT (z=40) */
+.pl.mini,.pl.lst.mini{z-index:38}
