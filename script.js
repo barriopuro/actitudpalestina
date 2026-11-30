@@ -108,7 +108,28 @@
     box.innerHTML = '<div class="plbar"><button type="button" class="plt">♪ ' + d.nombre + '</button><button type="button" class="plx" aria-label="Cerrar reproductor">✕</button></div><div class="plv"><div></div></div>';
     /* las listas viven dentro de su tarjeta (así se deslizan y rebotan con ella); el resto flota sobre la pantalla */
     pantalla.appendChild(box);
-    var p = players[k] = { box: box, vivo: false, yt: null, lst: lst };
+    var p = players[k] = {
+  box: box, vivo: false, yt: null, lst: lst,
+  /* .vid asociado (para el hover cuando el iframe está encima) */
+  vid: lst ? (function () {
+    var s = document.querySelector('.slot[data-p="' + k + '"]');
+    return s && s.closest('.vid');
+  })() : null
+};
+
+/* Hover sobre el reproductor = hover sobre la miniatura (borde + zoom juntos) */
+if (lst && window.matchMedia && matchMedia('(hover:hover)').matches) {
+  box.addEventListener('mouseenter', function () {
+    if (box.classList.contains('full')) {
+      if (p.vid) p.vid.classList.add('hov');
+      box.classList.add('hov');
+    }
+  });
+  box.addEventListener('mouseleave', function () {
+    if (p.vid) p.vid.classList.remove('hov');
+    box.classList.remove('hov');
+  });
+}
     var pv = { rel: 0, color: 'white', cc_load_policy: 1, playsinline: 1 };
     var op = { width: '100%', height: '100%', playerVars: pv, events: { onStateChange: function (e) { estadoPl(k, e.data); } } };
     if (d.video) op.videoId = d.video; else { pv.listType = 'playlist'; pv.list = d.lista; }
@@ -163,6 +184,8 @@
       } else if (mini) clase = 'pl mini';
     }
     p.box.className = clase; p.box.style.cssText = estilo;
+/* Si el player dejó de estar "full", limpiamos el .hov del .vid */
+if (!/\bfull\b/.test(clase) && p.vid) p.vid.classList.remove('hov');
   });
 }
 
