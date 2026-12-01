@@ -209,7 +209,15 @@ if (!/\bfull\b/.test(clase) && p.vid) p.vid.classList.remove('hov');
   var nombres = ['INICIO', 'MULTIMEDIA', 'NOVEDADES', 'HISTORIA', 'INTEGRANTES', 'PRENSA', 'CONTACTO'];
   var actual = 'inicio', modal = $('#modal'), mBody = $('#modalBody');
 
-  function cerrarModalYa() { modal.classList.remove('on', 'enciende', 'apaga'); mBody.innerHTML = ''; modalAbierto = false; discoActual = null; ubicar(); }
+  function cerrarModalYa() {
+  modal.classList.remove('on', 'enciende', 'apaga');
+  mBody.innerHTML = '';
+  var lb = document.querySelector('.arte-lightbox');
+  if (lb) lb.remove();
+  modalAbierto = false;
+  discoActual = null;
+  ubicar();
+}
 
   function elfsight() {
     if (window._elf) return; window._elf = 1;
@@ -246,6 +254,7 @@ if (!/\bfull\b/.test(clase) && p.vid) p.vid.classList.remove('hov');
     k.addEventListener('click', function () { canal(k.getAttribute('data-canal')); });
   });
   document.addEventListener('keydown', function (e) {
+  if (document.querySelector('.arte-lightbox')) return;
   if (e.key === 'Escape' && modal.classList.contains('on')) { cerrar(); return; }
   var t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
@@ -270,8 +279,9 @@ if (!/\bfull\b/.test(clase) && p.vid) p.vid.classList.remove('hov');
     if (busy) return; busy = true;
     var k = id.replace('t-', '');
     mBody.innerHTML = '';
-    mBody.appendChild(document.getElementById(id).content.cloneNode(true));
-    modal.classList.remove('apaga');
+  mBody.appendChild(document.getElementById(id).content.cloneNode(true));
+  poblarArte(k);
+  modal.classList.remove('apaga');
     modal.classList.add('on', 'enciende'); modal.scrollTop = 0;
     modalAbierto = true; discoActual = k;
     pl(k); ubicar();
@@ -283,6 +293,87 @@ if (!/\bfull\b/.test(clase) && p.vid) p.vid.classList.remove('hov');
     modal.classList.add('apaga'); ubicar();
     setTimeout(function () { cerrarModalYa(); busy = false; }, 360);
   }
+
+  /* ---------- Galería de arte de discos ---------- */
+var ARTE = {
+  grito: {
+    titulo: 'GRITO Y LUCHA (2015)',
+    imgs: Array.from({length: 17}, function(_, i){
+      return 'img/arte/grito/' + String(i+1).padStart(2, '0') + '.webp';
+    })
+  },
+  vivo: {
+    titulo: 'VIVO O NADA (2018)',
+    imgs: [
+      'img/arte/vivo/01.webp',
+      'img/arte/vivo/02.webp',
+      'img/arte/vivo/03.webp'
+    ]
+  }
+};
+
+function poblarArte(k) {
+  var A = ARTE[k];
+  var strip = mBody.querySelector('[data-arte="' + k + '"]');
+  if (!A || !strip) return;
+  strip.querySelector('.arte-t').textContent = 'ARTE DEL DISCO (' + A.imgs.length + ')';
+  strip.querySelector('.arte-scroll').innerHTML = A.imgs.map(function (src, i) {
+    return '<button type="button" class="arte-thumb" data-i="' + i + '">' +
+           '<img src="' + src + '" loading="lazy" decoding="async" alt="Arte ' + (i+1) + '">' +
+           '</button>';
+  }).join('');
+}
+
+
+
+function abrirLightbox(imgs, i) {
+  var lb = document.createElement('div');
+  lb.className = 'arte-lightbox';
+  lb.innerHTML =
+    '<button type="button" class="lb-x" aria-label="Cerrar">✕</button>' +
+    '<button type="button" class="lb-prev" aria-label="Anterior">‹</button>' +
+    '<img class="lb-img" src="' + imgs[i] + '" alt="">' +
+    '<button type="button" class="lb-next" aria-label="Siguiente">›</button>' +
+    '<div class="lb-count">' + (i+1) + ' / ' + imgs.length + '</div>';
+  document.body.appendChild(lb);
+
+  var idx = i, img = lb.querySelector('.lb-img'), cnt = lb.querySelector('.lb-count');
+  function show(n){
+    idx = (n + imgs.length) % imgs.length;
+    img.src = imgs[idx];
+    cnt.textContent = (idx+1) + ' / ' + imgs.length;
+  }
+  function cerrarLb(){
+    lb.remove();
+    document.removeEventListener('keydown', lbKey);
+  }
+  function lbKey(e){
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); show(idx-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); show(idx+1); }
+    else if (e.key === 'Escape')     { e.preventDefault(); cerrarLb(); }
+  }
+  lb.querySelector('.lb-prev').addEventListener('click', function(){ show(idx-1); });
+  lb.querySelector('.lb-next').addEventListener('click', function(){ show(idx+1); });
+  lb.querySelector('.lb-x').addEventListener('click', cerrarLb);
+  document.addEventListener('keydown', lbKey);
+
+  var tx = 0;
+  lb.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+  lb.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) show(dx > 0 ? idx-1 : idx+1);
+  }, {passive:true});
+}
+
+/* Click en miniatura → abre el lightbox */
+mBody.addEventListener('click', function(e){
+  var t = e.target.closest('.arte-thumb');
+  if (!t) return;
+  var strip = t.closest('[data-arte]');
+  var A = strip && ARTE[strip.getAttribute('data-arte')];
+  if (A) abrirLightbox(A.imgs, +t.getAttribute('data-i'));
+});
+
   $$('.tile').forEach(function (t) { t.addEventListener('click', function () { abrir(t.getAttribute('data-t')); }); });
   $('#cerrar').addEventListener('click', cerrar);
   pantalla.addEventListener('scroll', function () { requestAnimationFrame(ubicar); }, true);
@@ -358,4 +449,13 @@ miembros.forEach(function (m) {
   if (document.readyState === 'complete') fin(); else window.addEventListener('load', fin);
   setTimeout(fin, 2800);
   setTimeout(entrar, 8000);
+
+  /* Rueda del mouse sobre el carrusel de arte → scroll horizontal */
+  mBody.addEventListener('wheel', function(e){
+    var sc = e.target.closest('.arte-scroll');
+    if (!sc) return;
+    if (sc.scrollWidth <= sc.clientWidth) return;
+    sc.scrollLeft += (e.deltaY || e.deltaX);
+    e.preventDefault();
+  }, {passive:false});
 })();
