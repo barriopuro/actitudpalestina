@@ -359,8 +359,7 @@
     if (glRM || glxHecho[id]) return;
     var els = id === 'multimedia' ? $$('#multimedia .tile, #multimedia .vid')
             : id === 'integrantes' ? $$('#miembros .mb')
-            : id === 'prensa' ? $$('#prensa .nimg')
-            : id === 'contacto' ? $$('#contacto .redes a') : null;
+            : id === 'prensa' ? $$('#prensa .nimg') : null;
     if (!els || !els.length) return;
     glxHecho[id] = 1;
     els.forEach(function (el, i) {
@@ -371,7 +370,7 @@
         setTimeout(function () { glitchBox(p, el); }, d);
       } else if (img) {
         [].slice.call(el.children).forEach(function (k) { k.style.opacity = 0; });
-        setTimeout(function () { glitchImg(el, img, id === 'contacto' ? 8 : 20); }, d);
+        setTimeout(function () { glitchImg(el, img, 20); }, d);
       }
     });
   }
@@ -400,8 +399,8 @@
   }
 
   /* ---------- Canales ---------- */
-  var canales = ['inicio', 'multimedia', 'novedades', 'historia', 'integrantes', 'prensa', 'contacto'];
-  var nombres = ['INICIO', 'MULTIMEDIA', 'NOVEDADES', 'HISTORIA', 'INTEGRANTES', 'PRENSA', 'CONTACTO'];
+  var canales = ['inicio', 'multimedia', 'novedades', 'historia', 'integrantes', 'prensa'];
+  var nombres = ['INICIO', 'MULTIMEDIA', 'NOVEDADES', 'HISTORIA', 'INTEGRANTES', 'PRENSA'];
   var actual = 'inicio', modal = $('#modal'), mBody = $('#modalBody');
 
   function cerrarModalYa() {
@@ -500,8 +499,8 @@
     poblarArte(k);
     modal.classList.remove('apaga');
     modal.classList.add('on', 'enciende'); modal.scrollTop = 0;
-    modalAbierto = true; discoActual = k;
-    pl(k); ubicar();
+      modalAbierto = true; discoActual = k;
+  if (DEF[k]) pl(k); ubicar();
     /* tap en el área del video del modal (en mobile el iframe deja pasar el gesto) */
     var rep = mBody.querySelector('.rep');
     if (rep) {
@@ -597,7 +596,7 @@
     if (A) abrirLightbox(A.imgs, +t.getAttribute('data-i'));
   });
 
-  $$('.tile').forEach(function (t) { t.addEventListener('click', function () { abrir(t.getAttribute('data-t')); }); });
+  $$('.tile, .btn-ic[data-t]').forEach(function (t) { t.addEventListener('click', function () { abrir(t.getAttribute('data-t')); }); });
   $('#cerrar').addEventListener('click', function () { cerrar(); });
   pantalla.addEventListener('scroll', function () { requestAnimationFrame(ubicar); }, true);
   window.addEventListener('resize', ubicar);
@@ -658,13 +657,27 @@
   wrap.style.gap = GAP + 'px';
   window.addEventListener('resize', acomodar);
 
-  /* ---------- Formulario ---------- */
-  var f = $('#contactForm'), msg = $('#formMsg');
-  f.addEventListener('submit', function (e) {
+  /* ---------- Logo BarrioPuro: proporción para girarlo en mobile ---------- */
+  (function () {
+    var bp = $('.footer-marco img');
+    if (!bp) return;
+    var a = bp.parentNode;
+    function medir() {
+      if (bp.naturalWidth && bp.naturalHeight) a.style.setProperty('--bp-r', bp.naturalWidth / bp.naturalHeight);
+    }
+    medir();
+    bp.addEventListener('load', medir);
+  })();
+
+  /* ---------- Formulario (delegado: el form vive dentro de un modal) ---------- */
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || f.id !== 'contactForm') return;
     e.preventDefault();
+    var msg = f.querySelector('#formMsg');
     fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } })
-      .then(function (r) { if (!r.ok) throw 0; f.reset(); msg.textContent = '¡Mensaje enviado!'; })
-      .catch(function () { msg.textContent = 'No se pudo enviar. Probá de nuevo más tarde.'; });
+      .then(function (r) { if (!r.ok) throw 0; f.reset(); if (msg) msg.textContent = '¡Mensaje enviado!'; })
+      .catch(function () { if (msg) msg.textContent = 'No se pudo enviar. Probá de nuevo más tarde.'; });
   });
 
   /* ---------- Encendido + init de historial ---------- */

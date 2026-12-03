@@ -21,6 +21,7 @@
 </div>
 
 <main class="tv" id="tv">
+<div class="pantalla-off" aria-hidden="true"></div>
 <div class="pantalla" id="pantalla">
 
   <!-- CANAL 1: INICIO (video destacado a pantalla completa) -->
@@ -30,7 +31,14 @@
 
   <!-- CANAL 2: MULTIMEDIA -->
   <section class="canal" id="multimedia">
-    <h2 class="tit">CANAL 2 · MULTIMEDIA</h2>
+    <div class="th">
+      <h2 class="tit">CANAL 2 · MULTIMEDIA</h2>
+      <div class="soc">
+        <a href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener" aria-label="Instagram"><img alt="Instagram" src="img/instagram.webp"></a>
+        <a href="https://www.youtube.com/actitudpalestina" target="_blank" rel="noopener" aria-label="YouTube"><img alt="YouTube" src="img/youtube.webp"></a>
+        <a href="https://www.facebook.com/actitudpalestina" target="_blank" rel="noopener" aria-label="Facebook"><img alt="Facebook" src="img/facebook.webp"></a>
+      </div>
+    </div>
     <div class="mm">
       <button class="tile disco" data-t="t-grito"><img src="img/gritoyluchaarte.webp" alt="Tapa del disco Grito y Lucha"><span>Grito y Lucha (2015)</span></button>
       <button class="tile disco" data-t="t-vivo"><img src="img/tapa-320.webp" alt="Tapa del disco Vivo o Nada"><span>Vivo o Nada (2018)</span></button>
@@ -103,7 +111,13 @@
 
   <!-- CANAL 6: PRENSA -->
   <section class="canal" id="prensa">
-    <h2 class="tit">CANAL 6 · PRENSA</h2>
+    <div class="th">
+      <h2 class="tit">CANAL 6 · PRENSA</h2>
+      <div class="prensa-btns">
+        <a class="btn-ic" href="epk/Actitud-Palestina-EPK.pdf" download="Actitud-Palestina-EPK.pdf" target="_blank" rel="noopener" aria-label="Descargar EPK (PDF)"><span class="d">DESCARGAR EPK</span><span class="m">EPK</span></a>
+        <button class="btn-ic" type="button" data-t="t-contacto" aria-label="Abrir formulario de contacto">CONTACTO</button>
+      </div>
+    </div>
     <div class="notas">
       <article class="nota">
         <a class="nimg" href="http://www.laizquierdadiario.com/Rock-del-oeste-Actitud-Palestina-y-pasion-por-la-musica" target="_blank" rel="noopener"><img alt="Nota en La Izquierda Diario" src="img/apprensa1.webp"></a>
@@ -133,27 +147,6 @@
     <p class="aviso">▌ Sección en construcción, próximamente se actualizará</p>
   </section>
 
-  <!-- CANAL 7: CONTACTO -->
-  <section class="canal" id="contacto">
-    <h2 class="tit">CANAL 7 · CONTACTO</h2>
-    <div class="cont">
-      <form id="contactForm" action="https://formspree.io/f/xkjrlonj" method="POST">
-        <input name="nombre" placeholder="NOMBRE* :" required type="text">
-        <input name="email" placeholder="E-MAIL* :" required type="email">
-        <textarea name="mensaje" placeholder="MENSAJE* :" required></textarea>
-        <button class="btn" type="submit">ENVIAR ►</button>
-        <p id="formMsg"></p>
-      </form>
-      <div class="redes">
-        <h4>REDES</h4>
-        <a href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener"><img alt="Instagram" src="img/instagram.webp"></a>
-        <a href="https://www.facebook.com/actitudpalestina" target="_blank" rel="noopener"><img alt="Facebook" src="img/facebook.webp"></a>
-        <a href="https://www.youtube.com/actitudpalestina" target="_blank" rel="noopener"><img alt="YouTube" src="img/youtube.webp"></a>
-        <p class="pie">Actitud Palestina web · Diseñado por <a href="https://www.instagram.com/barrio.puro/" target="_blank" rel="noopener">BarrioPuro</a></p>
-      </div>
-    </div>
-  </section>
-
   <!-- MODAL (a pantalla completa del TV) -->
   <div class="modal" id="modal"><button class="cerrar" id="cerrar">✕ CERRAR</button><div id="modalBody"></div></div>
 
@@ -170,8 +163,11 @@
   <button class="knob" data-canal="historia"><i></i><span>Historia</span></button>
   <button class="knob" data-canal="integrantes"><i></i><span>Integrantes</span></button>
   <button class="knob" data-canal="prensa"><i></i><span>Prensa</span></button>
-  <button class="knob" data-canal="contacto"><i></i><span>Contacto</span></button>
   <button class="snd on" id="snd" aria-pressed="true" title="Sonido"><b class="sw"></b><span>Sonido</span></button>
+  <div class="footer-marco">
+    <small>DISEÑO</small>
+    <a href="https://www.instagram.com/barrio.puro/" target="_blank" rel="noopener" aria-label="BarrioPuro"><img src="img/barriopuro.webp" alt="BarrioPuro"></a>
+  </div>
 </nav>
 </main>
 
@@ -218,6 +214,20 @@
       <u>Edición de Video</u> Federico Ariza / Del Oeste Producciones<br>
       <u>Cámaras</u> Enrique Ariza, Federico Ariza y Osvaldo Olmedo</p>
       <p><u>Músicos</u><br>SEBASTIAN ARANDA / voz y percusión<br>DANIEL AYANIAN / voz<br>DIEGO MELIENDRE / guitarra y coros<br>MAURO IGLESIAS / bajo<br>SEBASTIAN SUDDAY / teclado<br>VICTOR JUAREZ / bateria<br>LEONARDO LEDESMA / percusión<br>NICOLAS GRZELKA / saxo<br>LUCAS TOLEDO / trompeta<br>JIMENA FERREIRA / trompeta<br>FERNANDO CASTRO / trombón</p></div>
+  </div>
+</template>
+
+<template id="t-contacto">
+  <div class="contacto-m">
+    <h2 class="tit">CONTACTO</h2>
+    <p class="contacto-intro">Escribinos para contrataciones, prensa o lo que necesites.</p>
+    <form id="contactForm" action="https://formspree.io/f/xkjrlonj" method="POST">
+      <input name="nombre" placeholder="NOMBRE* :" required type="text">
+      <input name="email" placeholder="E-MAIL* :" required type="email">
+      <textarea name="mensaje" placeholder="MENSAJE* :" required></textarea>
+      <button class="btn" type="submit">ENVIAR ►</button>
+      <p id="formMsg"></p>
+    </form>
   </div>
 </template>
 

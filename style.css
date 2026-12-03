@@ -24,7 +24,8 @@ img{max-width:100%}
 .tv{position:fixed;inset:8px;display:grid;grid-template-columns:minmax(0,1fr) 118px;grid-template-rows:minmax(0,1fr);gap:10px;padding:12px;border-radius:30px;
 background:repeating-linear-gradient(90deg,#5b3a22 0 5px,#6a4429 5px 8px,#4f321d 8px 12px),#5b3a22;
 box-shadow:inset 0 0 0 3px #2b1a0e,inset 0 0 30px rgba(0,0,0,.6),0 0 0 2px #000,0 20px 60px #000}
-.pantalla{position:relative;overflow:hidden;min-width:0;min-height:0;background:#000;border-radius:24px;box-shadow:0 0 0 6px #0a0a0a,0 0 0 8px #3a2a1a,inset 0 0 70px rgba(0,0,0,.9)}
+.pantalla-off{grid-area:1/1;border-radius:24px;background:radial-gradient(ellipse at 30% 15%,#1a1a1a,#080808 65%,#000 100%),#050505;box-shadow:0 0 0 6px #0a0a0a,0 0 0 8px #3a2a1a,inset 0 0 70px rgba(0,0,0,.9);position:relative;z-index:0;pointer-events:none}
+.pantalla{grid-area:1/1;position:relative;z-index:1;overflow:hidden;min-width:0;min-height:0;background:#000;border-radius:24px}
 .tv.encendida .pantalla{animation:enc .4s steps(6) both}
 @keyframes enc{0%{transform:scale(1,.01);filter:brightness(5)}50%{transform:scale(1,.02);filter:brightness(3)}100%{transform:none;filter:none}}
 .crt{position:absolute;inset:0;z-index:40;pointer-events:none;border-radius:24px;
@@ -35,7 +36,7 @@ background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3
 .osd.on{opacity:1}
 
 /* ---------- Botonera ---------- */
-.panel{display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:14px 4px;border-radius:14px;background:linear-gradient(#1b1510,#0f0b08);box-shadow:inset 0 0 0 2px #000,inset 0 0 18px #000}
+.panel{display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:14px 4px;border-radius:14px;background:linear-gradient(#1b1510,#0f0b08);box-shadow:inset 0 0 0 2px #000,inset 0 0 18px #000}
 .knob{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#b9ab86;font-size:16px;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
 .knob i{position:relative;width:var(--k);height:var(--k);border-radius:50%;background:radial-gradient(circle at 35% 30%,#9a9a9a,#2a2a2a 70%);box-shadow:0 3px 0 #000,0 0 0 3px #1a1209,0 0 0 4px #000;transition:rotate .25s steps(3),transform .1s}
 .knob i::after{content:"";position:absolute;left:50%;top:7%;width:3px;height:30%;background:#eee;translate:-50% 0}
@@ -124,7 +125,7 @@ textarea{min-height:130px;resize:none}
 @media(max-aspect-ratio:1/1){
 :root{--k:34px}
 .tv{inset:4px;padding:8px;gap:8px;border-radius:20px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-.pantalla,.crt{border-radius:14px}
+.pantalla,.pantalla-off,.crt{border-radius:14px}
 .panel{flex-direction:row;justify-content:space-between;align-items:flex-start;padding:8px 4px}
 .knob{flex:1;min-width:0;gap:3px;font-size:11px;letter-spacing:0}
 .knob span::before{content:""}
@@ -188,13 +189,14 @@ textarea{min-height:130px;resize:none}
 /* Botón de sonido (interruptor deslizante) */
 .snd{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:#b9ab86;font-size:16px;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
 .snd.on{color:#fff}
-.snd span::before{content:"● ";color:#3a1010}
-.snd.on span::before{color:var(--verde);text-shadow:0 0 6px var(--verde)}
+.snd span{position:relative;padding:3px 9px;border-radius:4px;transition:background .15s,box-shadow .15s,text-shadow .15s}
+.snd span::before{content:none}
+.snd.on span{background:radial-gradient(ellipse at center,rgba(31,191,91,.75) 0%,rgba(31,191,91,.35) 60%,rgba(31,191,91,.1) 100%);box-shadow:0 0 14px 2px rgba(31,191,91,.55);text-shadow:0 0 6px var(--verde)}
 .sw{position:relative;display:block;width:calc(var(--k)*.9);height:calc(var(--k)*.42);border-radius:4px;background:#000;box-shadow:inset 0 0 0 2px #2a2a2a,0 3px 0 #000,0 0 0 3px #1a1209}
 .sw::after{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:44%;border-radius:3px;background:linear-gradient(#aaa,#555);transition:left .1s steps(2)}
 .snd.on .sw::after{left:calc(56% - 3px);background:linear-gradient(#4fe38a,#12b84a)}
 .snd:active .sw{transform:translateY(2px)}
-@media(max-aspect-ratio:1/1){.knob,.snd{font-size:10px}.snd{flex:0 0 40px;gap:3px;letter-spacing:0}.snd span::before{content:""}}
+@media(max-aspect-ratio:1/1){.knob,.snd{font-size:10px}.snd{flex:0 0 40px;gap:3px;letter-spacing:0}.snd span{padding:2px 4px}.snd span::before{content:none}}
 
 /* ---------- Correcciones v4 ---------- */
 /* Tapas de discos: siempre enteras */
@@ -359,7 +361,6 @@ textarea{min-height:130px;resize:none}
   background:repeating-linear-gradient(0deg,rgba(31,191,91,.06) 0 2px,transparent 2px 4px),#000;
   color:var(--verde);font:28px/1 VT323,monospace;letter-spacing:6px;
   text-shadow:2px 0 rgba(238,42,53,.75),-2px 0 rgba(31,191,91,.75);
-  animation:blink 1s steps(1) infinite;
 }
 
 /* 2 y 3: el iframe deja pasar el gesto al contenedor (scroll nativo + rebote) */
@@ -381,4 +382,47 @@ textarea{min-height:130px;resize:none}
 @media(hover:none){
   .mb:hover img{filter:blur(8px) saturate(.8)}
   .mb.ver img{filter:blur(0) saturate(1) drop-shadow(0 0 8px rgba(255,255,255,.85))}
+}
+
+/* ---------- Correcciones v11 ---------- */
+/* 2: Novedades a pantalla completa (edge-to-edge), respetando la tapa del widget */
+#novedades{padding:0;overflow:hidden}
+#novedades .th{margin:0;padding:clamp(16px,2.6vw,36px) clamp(16px,2.6vw,36px) 10px}
+#novedades .dos{padding:0;flex:1;min-height:0;gap:0}
+#novedades .feed{border:0;border-radius:0;width:100%;height:100%}
+
+/* 4a: header de Prensa con botones (Contacto / futuro EPK) */
+.prensa-btns{display:flex;gap:8px;flex:none}
+.btn-ic{padding:4px 14px;border:2px solid #000;background:var(--rojo);color:#fff;font:22px VT323,monospace;letter-spacing:1px;cursor:pointer;box-shadow:3px 3px 0 #000;text-decoration:none;line-height:1.1;display:inline-block}
+.btn-ic:hover{background:var(--amar);color:#000}
+.btn-ic .m{display:none}
+@media(max-aspect-ratio:1/1){
+  .prensa-btns{gap:6px}
+  .btn-ic{font-size:16px;padding:3px 8px}
+  .btn-ic .d{display:none}
+  .btn-ic .m{display:inline}
+  #prensa .th .tit{font-size:22px;letter-spacing:1px}
+}
+
+/* 4a: modal de contacto */
+.contacto-m{max-width:640px;margin:0 auto;padding-top:34px}
+.contacto-m .tit{margin-bottom:8px}
+.contacto-intro{color:#bbb;margin:0 0 18px;font-size:22px}
+
+/* 4c: footer dentro del marco del televisor */
+.footer-marco{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:0;padding-top:6px}
+@media(min-aspect-ratio:1/1){.snd{margin-top:clamp(10px,4vh,44px)}}
+.footer-marco small{font-size:11px;color:#7a6a4a;letter-spacing:2px;text-transform:uppercase}
+.footer-marco a{display:block;line-height:0;padding:5px 9px;border-radius:4px;transition:background .15s,box-shadow .15s}
+.footer-marco a img{transition:filter .15s}
+@media(hover:hover){
+  .footer-marco a:hover,.footer-marco a:focus-visible{background:radial-gradient(ellipse at center,rgba(255,60,40,.75) 0%,rgba(255,42,26,.35) 60%,rgba(255,42,26,.1) 100%);box-shadow:0 0 14px 2px rgba(255,42,26,.55)}
+  .footer-marco a:hover img,.footer-marco a:focus-visible img{filter:brightness(1.15) contrast(1.05) drop-shadow(0 0 6px #ff2a1a)}
+}
+.footer-marco img{display:block;width:80px;height:auto;filter:brightness(.9) contrast(1.05)}
+@media(max-aspect-ratio:1/1){
+  .footer-marco{flex:0 0 auto;flex-direction:row;margin-top:0;padding-top:0;gap:3px;align-self:flex-end}
+  .footer-marco small{display:none}
+  .footer-marco a{position:relative;height:52px;width:calc(52px / var(--bp-r,2));padding:0}
+  .footer-marco img{position:absolute;left:50%;top:50%;width:52px;max-width:none;height:auto;transform:translate(-50%,-50%) rotate(-90deg)}
 }
