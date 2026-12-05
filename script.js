@@ -636,12 +636,12 @@
 
   /* ---------- Integrantes ---------- */
   var miembros = [
-    ['maurofoto.webp', 'MAURO IGLESIAS', 'BAJO'],
-    ['danifoto.webp', 'DANIEL AYANIAN', 'VOZ'],
-    ['diegofoto.webp', 'DIEGO MELIENDRE', 'GUITARRA Y COROS'],
-    ['pipifoto.webp', 'SEBASTIÁN SUDDAY', 'TECLADO'],
-    ['ponifoto.webp', 'VICTOR JUAREZ', 'BATERIA'],
-    ['tanofoto.webp', 'DANIEL PALADINO', 'PERCUSIÓN Y COROS'],
+    ['integrantesmauro.webp', 'MAURO IGLESIAS', 'BAJO'],
+    ['integrantesdani.webp', 'DANIEL AYANIAN', 'VOZ'],
+    ['integrantesdiego.webp', 'DIEGO MELIENDRE', 'GUITARRA Y COROS'],
+    ['integrantespipi.webp', 'SEBASTIÁN SUDDAY', 'TECLADO'],
+    ['integrantesponi.webp', 'VICTOR JUAREZ', 'BATERIA'],
+    ['integrantestano.webp', 'DANIEL PALADINO', 'PERCUSIÓN Y COROS'],
   ];
   var hover = window.matchMedia && matchMedia('(hover:hover)').matches;
   var wrap = $('#miembros');
