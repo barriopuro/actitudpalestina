@@ -375,6 +375,26 @@
     });
   }
 
+  /* ---------- Glitch al abrir modal de disco: reproductor + carrusel de arte ---------- */
+  function glModal(k) {
+    if (glRM) return;
+    /* Reproductor */
+    var rep = mBody.querySelector('.rep');
+    var p = players[k];
+    if (rep && p && p.box) {
+      p.glcss = ';opacity:0'; rep.style.opacity = 0;
+      setTimeout(function () { glitchBox(p, rep); }, 0);
+    }
+    /* Miniaturas del carrusel (ola con stagger) */
+    var thumbs = $$('.arte-thumb', mBody);
+    thumbs.forEach(function (th, i) {
+      var img = th.querySelector('img');
+      if (!img) return;
+      img.style.opacity = 0;
+      setTimeout(function () { glitchImg(th, img, 10); }, 100 + i * 40);
+    });
+  }
+
   /* ---------- Historial (paginación / hash) ---------- */
   var histListo = false;
   function empujarCanal(id) {
@@ -514,7 +534,7 @@
       }, { passive: true });
     }
     if (!opts.sinPush) empujarModal(actual, k);
-    setTimeout(function () { modal.classList.remove('enciende'); busy = false; ubicar(); }, 420);
+    setTimeout(function () { modal.classList.remove('enciende'); busy = false; ubicar(); glModal(k); }, 420);
   }
   function cerrar(opts) {
     opts = opts || {};
@@ -679,6 +699,30 @@
       .then(function (r) { if (!r.ok) throw 0; f.reset(); if (msg) msg.textContent = '¡Mensaje enviado!'; })
       .catch(function () { if (msg) msg.textContent = 'No se pudo enviar. Probá de nuevo más tarde.'; });
   });
+
+  /* ---------- Backlight auto-flicker del logo BarrioPuro ---------- */
+  var bpLogo = document.querySelector('.footer-marco a');
+  var bpHoverOnly = window.matchMedia && matchMedia('(hover:hover)').matches;
+  var bpReduced = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (bpLogo && !bpReduced) {
+    var bpProx = 0;
+    function bpFlicker() {
+      var flashes = 3 + (Math.random() * 3 | 0); // 3 a 5 destellos
+      var step = 0;
+      (function flash() {
+        if (step >= flashes * 2) {
+          bpLogo.classList.remove('short');
+          bpProx = setTimeout(bpFlicker, 7000 + Math.random() * 5000);
+          return;
+        }
+        bpLogo.classList.toggle('short', step % 2 === 0);
+        step++;
+        setTimeout(flash, 50 + Math.random() * 110);
+      })();
+    }
+    /* Primer destello un poco antes en mobile (no hay hover) */
+    bpProx = setTimeout(bpFlicker, bpHoverOnly ? 6000 + Math.random() * 4000 : 3500 + Math.random() * 2500);
+  }
 
   /* ---------- Encendido + init de historial ---------- */
   var listo = 0, entro = false;

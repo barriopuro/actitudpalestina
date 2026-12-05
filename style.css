@@ -409,20 +409,45 @@ textarea{min-height:130px;resize:none}
 .contacto-m .tit{margin-bottom:8px}
 .contacto-intro{color:#bbb;margin:0 0 18px;font-size:22px}
 
-/* 4c: footer dentro del marco del televisor */
-.footer-marco{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:0;padding-top:6px}
-@media(min-aspect-ratio:1/1){.snd{margin-top:clamp(10px,4vh,44px)}}
+/* ---------- Footer BarrioPuro: base + retroiluminado + flicker (v13 consolidado) ---------- */
+.footer-marco{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:auto;padding-top:6px}
 .footer-marco small{font-size:11px;color:#7a6a4a;letter-spacing:2px;text-transform:uppercase}
-.footer-marco a{display:block;line-height:0;padding:5px 9px;border-radius:4px;transition:background .15s,box-shadow .15s}
-.footer-marco a img{transition:filter .15s}
-@media(hover:hover){
-  .footer-marco a:hover,.footer-marco a:focus-visible{background:radial-gradient(ellipse at center,rgba(255,60,40,.75) 0%,rgba(255,42,26,.35) 60%,rgba(255,42,26,.1) 100%);box-shadow:0 0 14px 2px rgba(255,42,26,.55)}
-  .footer-marco a:hover img,.footer-marco a:focus-visible img{filter:brightness(1.15) contrast(1.05) drop-shadow(0 0 6px #ff2a1a)}
+.footer-marco a{
+  position:relative;display:block;line-height:0;isolation:isolate;
+  outline:none;background:none;border:0;border-radius:0;box-shadow:none;padding:0;
+  -webkit-tap-highlight-color:transparent;
 }
-.footer-marco img{display:block;width:80px;height:auto;filter:brightness(.9) contrast(1.05)}
+.footer-marco a::before{
+  content:"";position:absolute;inset:-12% -12%;
+  background:radial-gradient(ellipse at center,
+    rgba(255,255,255,.95) 0%,
+    rgba(31,191,91,.55) 28%,
+    rgba(31,191,91,0) 68%);
+  opacity:0;filter:blur(5px);transition:opacity .12s ease;
+  z-index:-1;pointer-events:none;
+}
+.footer-marco img{
+  display:block;width:80px;height:auto;position:relative;
+  filter:brightness(.9) contrast(1.05);
+  transition:filter .12s ease;background:none;
+}
+@media(hover:hover){
+  .footer-marco a:hover::before,
+  .footer-marco a:focus-visible::before{opacity:.9}
+  .footer-marco a:hover img,
+  .footer-marco a:focus-visible img{filter:brightness(1.3) contrast(1.12)}
+}
+.footer-marco a.short::before{opacity:1;transition:opacity .04s linear}
+.footer-marco a.short img{filter:brightness(1.7) contrast(1.18);transition:filter .04s linear}
+
+@media(min-aspect-ratio:1/1){
+  .snd{margin-top:clamp(10px,4vh,44px)}
+}
+
 @media(max-aspect-ratio:1/1){
   .footer-marco{flex:0 0 auto;flex-direction:row;margin-top:0;padding-top:0;gap:3px;align-self:flex-end}
   .footer-marco small{display:none}
-  .footer-marco a{position:relative;height:52px;width:calc(52px / var(--bp-r,2));padding:0}
-  .footer-marco img{position:absolute;left:50%;top:50%;width:52px;max-width:none;height:auto;transform:translate(-50%,-50%) rotate(-90deg)}
+  .footer-marco a{position:relative;height:52px;width:calc(52px / var(--bp-r,2))}
+  .footer-marco a::before{inset:-5px -10px;filter:blur(1px)}
+  .footer-marco img{position:absolute;left:50%;top:50%;width:60px;max-width:none;height:auto;transform:translate(-50%,-50%) rotate(-90deg)}
 }
