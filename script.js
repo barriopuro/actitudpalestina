@@ -512,10 +512,16 @@
   /* ---------- Modales ---------- */
   function abrir(id, opts) {
     opts = opts || {};
-    if (busy) return; busy = true;
+    if (busy) return;
+    var template = document.getElementById(id);
+    if (!template) { 
+      console.error('El modal ' + id + ' no existe.'); 
+      return; 
+    }
+    busy = true;
     var k = id.replace('t-', '');
     mBody.innerHTML = '';
-    mBody.appendChild(document.getElementById(id).content.cloneNode(true));
+    mBody.appendChild(template.content.cloneNode(true));
     poblarArte(k);
     modal.classList.remove('apaga');
     modal.classList.add('on', 'enciende'); modal.scrollTop = 0;
@@ -608,7 +614,39 @@
       if (Math.abs(dx) > 50) show(dx > 0 ? idx - 1 : idx + 1);
     }, { passive: true });
   }
+  /* ---------- Generación de PDF para el EPK ---------- */
   mBody.addEventListener('click', function (e) {
+    if (e.target.closest('#btn-download-pdf')) {
+      var btn = e.target.closest('#btn-download-pdf');
+      var element = document.getElementById('epk-documento');
+      var textoOriginal = btn.textContent;
+      
+      // Feedback visual
+      btn.textContent = 'GENERANDO PDF...';
+      btn.style.opacity = '0.7';
+      btn.style.pointerEvents = 'none';
+   
+   
+            var opt = {
+        margin:       [0.3, 0.3],
+        filename:     'Actitud_Palestina_EPK.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+        enableLinks:  false,
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['css', 'legacy'] } // Obedece a los bloques .epk-block
+      };
+
+      // Generar y descargar
+      html2pdf().set(opt).from(element).save().then(function() {
+        // Restaurar botón
+        btn.textContent = textoOriginal;
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+      });
+      return;
+    }
+
     var t = e.target.closest('.arte-thumb');
     if (!t) return;
     var strip = t.closest('[data-arte]');

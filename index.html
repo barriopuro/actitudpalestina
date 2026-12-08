@@ -30,6 +30,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<!-- Librería para generar PDFs -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
 
@@ -54,7 +56,7 @@
     <div class="th">
       <h2 class="tit">CANAL 2 · MULTIMEDIA</h2>
       <div class="soc">
-        <a href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener" aria-label="Instagram"><img alt="Instagram" src="img/instagram.webp"></a>
+        <a href="https://www.instagram.com/actitudpalestina/" target="_blank" rel="noopener" aria-label="Instagram"><img alt="Instagram" src="img/redesinstagram.webp"></a>
         <a href="https://www.youtube.com/actitudpalestina" target="_blank" rel="noopener" aria-label="YouTube"><img alt="YouTube" src="img/redesyoutube.webp"></a>
         <a href="https://www.facebook.com/actitudpalestina" target="_blank" rel="noopener" aria-label="Facebook"><img alt="Facebook" src="img/redesfacebook.webp"></a>
       </div>
@@ -159,7 +161,7 @@
     <div class="th">
       <h2 class="tit">CANAL 6 · PRENSA</h2>
       <div class="prensa-btns">
-        <a class="btn-ic" href="epk/Actitud-Palestina-EPK.pdf" download="Actitud-Palestina-EPK.pdf" target="_blank" rel="noopener" aria-label="Descargar EPK (PDF)"><span class="d">DESCARGAR EPK</span><span class="m">EPK</span></a>
+        <button class="btn-ic" type="button" data-t="t-epk" aria-label="Abrir EPK">EPK</button>
         <button class="btn-ic" type="button" data-t="t-contacto" aria-label="Abrir formulario de contacto">CONTACTO</button>
       </div>
     </div>
@@ -273,6 +275,132 @@
       <button class="btn" type="submit">ENVIAR ►</button>
       <p id="formMsg"></p>
     </form>
+  </div>
+</template>
+
+<template id="t-epk">
+  <div class="epk-wrapper">
+    <div class="epk-header">
+      <button id="btn-download-pdf" class="btn">▼ DESCARGAR EPK EN PDF</button>
+    </div>
+    
+    <div id="epk-documento" class="epk-doc">
+      
+      <div class="epk-block">
+        <div class="epk-tapa">
+          <img src="img/logonegro.png" class="epk-logo-tapa" alt="Actitud Palestina">
+          <p>Ska · Reggae · Punk</p>
+          <p>Isidro Casanova, La Matanza, Buenos Aires, Argentina</p>
+          <h2>EPK 2026</h2>
+        </div>
+      </div>
+
+      <div class="epk-block">
+        <h3>BIOGRAFÍA</h3>
+        <p><strong>Actitud Palestina</strong> nace en Isidro Casanova, partido de La Matanza, en el oeste del conurbano bonaerense. Su propuesta musical combina ska, reggae y punk con elementos de otros géneros y ritmos latinoamericanos, siempre acompañada por un mensaje explícito: sus canciones apuntan contra la corrupción, los intereses del poder político y económico, la represión policial, la manipulación mediática y el imperialismo, y expresan solidaridad con las luchas sociales, las minorías oprimidas y los pueblos que resisten.</p>
+        <p>Con dos trabajos discográficos editados —<em>Grito y Lucha</em> (2015) y el registro en vivo <em>Vivo o Nada</em> (2018)— y una trayectoria marcada por presentaciones en bares, festivales y encuentros de organizaciones obreras, la banda retoma su actividad en 2026 con una formación renovada y la intención de volver a los escenarios durante 2027.</p>
+      </div>
+
+      <div class="epk-block">
+        <h3>INTEGRANTES</h3>
+        <ul>
+          <li><strong>Daniel Ayanian:</strong> Voz</li>
+          <li><strong>Diego Meliendre:</strong> Guitarra y coros</li>
+          <li><strong>Daniel Paladino:</strong> Percusión y coros</li>
+          <li><strong>Mauro Iglesias:</strong> Bajo</li>
+          <li><strong>Víctor Juárez:</strong> Batería</li>
+          <li><strong>Sebastián Sudday:</strong> Teclados</li>
+        </ul>
+      </div>
+
+      <div class="epk-block">
+        <h3>DISCOGRAFÍA</h3>
+        <p><strong>Grito y Lucha (2015)</strong> — Álbum de estudio<br>
+        Grabado en Estudios Tribal, Ramos Mejía. Producido por Diego Meliendre / Daniel Ayanian / Sebastián Aranda.</p>
+        <p><strong>Vivo o Nada (2018)</strong> — Álbum en vivo + DVD<br>
+        Grabado en Circus Bar (2016). Mezcla y master en Madison Studios.</p>
+      </div>
+
+      <div class="epk-block">
+        <h3>RECURSOS GRÁFICOS</h3>
+        <div class="epk-logos">
+          <a class="logo-box bg-white" href="img/logonegro.png" target="_blank" rel="noopener" title="Abrir en tamaño completo">
+            <img src="img/logonegro.png" alt="Logo Negro">
+          </a>
+          <a class="logo-box bg-black" href="img/logoblanco.png" target="_blank" rel="noopener" title="Abrir en tamaño completo">
+            <img src="img/logoblanco.png" alt="Logo Blanco">
+          </a>
+
+        </div>
+      </div>
+
+      <div class="epk-block epk-salto">
+        <h3>ANEXO TÉCNICO: RIDER DE SONIDO</h3>
+        <p><em>El presente rider es una guía técnica. La banda se adapta a las posibilidades de cada espacio. Contamos con equipamiento propio completo, pero estamos abiertos a utilizar el backline del lugar.</em></p>
+      </div>
+
+      <div class="epk-block">
+        <p><strong>1. REQUERIMIENTOS DE SONIDO (PA Y MONITOREO)</strong></p>
+        <ul>
+          <li><strong>PA:</strong> Sistema de sonido principal acorde al tamaño del lugar.</li>
+          <li><strong>Monitoreo:</strong> 3 líneas de monitores (2 en el frente para voces, 1 para batería).</li>
+          <li><strong>Consola:</strong> Mínimo 16 canales, con envíos de monitor y FX.</li>
+        </ul>
+      </div>
+
+      <div class="epk-block">
+        <p><strong>2. LISTA DE CANALES (INPUT LIST)</strong></p>
+        <p><em>Incluso si el lugar provee la batería o los amplificadores, esta es la lista de canales que la banda necesita conectar.</em></p>
+        <ul>
+          <li><strong>1:</strong> Bombo (Batería)</li>
+          <li><strong>2:</strong> Redoblante (Batería)</li>
+          <li><strong>3:</strong> Overhead / Aéreo izquierdo (Batería)</li>
+          <li><strong>4:</strong> Overhead / Aéreo derecho (Batería)</li>
+          <li><strong>5:</strong> Bajo (vía Caja Directa - DI)</li>
+          <li><strong>6:</strong> Guitarra (Micrófono dinámico en amplificador)</li>
+          <li><strong>7:</strong> Teclado Izquierdo (vía Caja Directa - DI)</li>
+          <li><strong>8:</strong> Teclado Derecho (vía Caja Directa - DI)</li>
+          <li><strong>9:</strong> Percusión 1 (Micrófono para Congas)</li>
+          <li><strong>10:</strong> Percusión 2 (Micrófono para Jamblocks / Cencerros)</li>
+          <li><strong>11:</strong> Voz Principal - Daniel (Receptor Inalámbrico)</li>
+          <li><strong>12:</strong> Coro 1 - Diego (Micrófono dinámico)</li>
+          <li><strong>13:</strong> Coro 2 - Tano (Micrófono dinámico)</li>
+        </ul>
+      </div>
+
+      <div class="epk-block">
+        <p><strong>3. EQUIPAMIENTO DE LA BANDA (BACKLINE)</strong></p>
+        <ul>
+          <li><strong>Batería:</strong> Completa (bombo, redoblante, toms, platillos, etc.).</li>
+          <li><strong>Guitarra:</strong> Amplificador valvular Bugera v55 de 55 watts + pedaleras.</li>
+          <li><strong>Bajo:</strong> Amplificador Fender Rumble de 60 watts.</li>
+          <li><strong>Teclado:</strong> Korg de 3 octavas.</li>
+          <li><strong>Percusión:</strong> Set completo.</li>
+          <li><strong>Voz Principal:</strong> Micrófono inalámbrico con receptor ficha XLR/CANON (la banda provee el micrófono).</li>
+        </ul>
+      </div>
+
+      <div class="epk-block">
+        <p><strong>4. INSUMOS TÉCNICOS Y ESCENARIO</strong></p>
+        <ul>
+          <li><strong>Micrófonos extra:</strong> 2 micrófonos dinámicos para coros.</li>
+          <li><strong>Cajas Directas (DI):</strong> 3 unidades (1 para bajo, 2 para teclado en estéreo).</li>
+          <li><strong>Pies:</strong> 2 pies de micrófono.</li>
+          <li><strong>Espacio:</strong> Escenario mínimo recomendado de 5x4 metros.</li>
+          <li><strong>Energía:</strong> Mínimo 4 tomas de corriente de 220V distribuidas en el escenario.</li>
+        </ul>
+      </div>
+
+      <div class="epk-block">
+        <h3>CONTACTO</h3>
+        <ul>
+          <li><strong>Email:</strong> actitudpalestinaok@gmail.com</li>
+          <li><strong>Instagram:</strong> @actitudpalestina</li>
+          <li><strong>YouTube:</strong> youtube.com/actitudpalestina</li>
+        </ul>
+      </div>
+      
+    </div>
   </div>
 </template>
 

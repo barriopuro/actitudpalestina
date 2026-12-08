@@ -451,3 +451,63 @@ textarea{min-height:130px;resize:none}
   .footer-marco a::before{inset:-5px -10px;filter:blur(1px)}
   .footer-marco img{position:absolute;left:50%;top:50%;width:60px;max-width:none;height:auto;transform:translate(-50%,-50%) rotate(-90deg)}
 }
+
+/* ---------- Estilos del Modal EPK ---------- */
+.epk-wrapper { max-width: 800px; margin: 0 auto; padding-top: 34px; }
+.epk-header { margin-bottom: 20px; text-align: center; }
+.epk-header .btn { font-size: 26px; padding: 10px 30px; }
+.epk-aviso { margin: 12px 0 0; color: #bbb; font-size: 20px; }
+
+.epk-doc {
+  background: #fff;
+  color: #000;
+  padding: 40px;
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* LA CLAVE: Bloque indivisible. Si no entra, salta entero a la otra hoja */
+.epk-block {
+  page-break-inside: avoid !important;
+  break-inside: avoid !important;
+  padding: 8px 0 16px;
+}
+
+/* El último bloque no lleva padding para evitar la página en blanco */
+.epk-block:last-child {
+  padding-bottom: 0 !important;
+}
+
+.epk-tapa { text-align: center; border-bottom: 3px solid #000; padding-bottom: 20px; margin-bottom: 30px; }
+.epk-tapa h2 { font-size: 24px; margin: 20px 0 0; color: #ee2a35; font-weight: bold; }
+.epk-tapa p { margin: 4px 0; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; }
+
+.epk-block h3 {
+  font-size: 20px;
+  text-transform: uppercase;
+  border-bottom: 2px solid #000;
+  padding-bottom: 4px;
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+.epk-block p, .epk-block li { font-size: 16px; margin: 0 0 8px; }
+.epk-block ul { padding-left: 20px; margin: 0 0 10px 0; }
+.epk-block li { margin-bottom: 4px; }
+
+.epk-logos { display: flex; flex-direction: column; gap: 24px; margin: 20px 0; }
+.logo-box {
+  width: 100%; display: flex; align-items: center; justify-content: center;
+  padding: 30px; border-radius: 4px; height: 220px;
+}
+.logo-box { text-decoration: none; cursor: zoom-in; }
+.epk-salto { break-before: page; page-break-before: always; }
+.logo-box.bg-white { background: #f8f8f8; border: 1px dashed #ccc; }
+.logo-box.bg-black { background: #000; }
+.logo-box img { max-height: 100%; max-width: 100%; object-fit: contain; }
+
+.epk-logo-tapa {
+  display: block; max-width: 80%; max-height: 200px;
+  margin: 0 auto 0px auto; object-fit: contain;
+}
